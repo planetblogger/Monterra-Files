@@ -4,7 +4,7 @@ import time
 
 from .base import (Gdk, Gio, GLib, Gtk, _, clear, css, fmt_date, label, ngettext, settings, split_ext,
                    sym)
-from . import model
+from . import model, netdrive
 from .grid import GridView
 from .rows import ColumnsView, GalleryView, ListView
 
@@ -265,7 +265,7 @@ class Tab(Gtk.Box):
         if d is not self.directory:
             return
         f = Gio.File.new_for_uri(self.uri)
-        while f.get_parent() and not f.query_exists(None):
+        while f.get_parent() and not (netdrive.usable(f.get_path()) and f.query_exists(None)):
             f = f.get_parent()
         self.browse(f.get_uri(), history=False)
 

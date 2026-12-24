@@ -12,6 +12,7 @@ import threading
 
 import cairo
 
+from . import netdrive
 from .base import Gdk, GdkPixbuf, Gio, GLib, Gtk, debug, settings
 from .model import theme_lookup
 
@@ -200,6 +201,8 @@ class Thumbs:
         if item.is_dir or item.broken or settings["thumbnails"] == "never" or item.size <= 0:
             return False
         if settings["thumbnails"] == "local" and not item.target.is_native():
+            return False
+        if item.path and not netdrive.usable(item.path):
             return False
         c = item.ctype
         if c.startswith("image/") and item.size > settings["thumb_limit"] * 1_000_000:

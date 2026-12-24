@@ -4,7 +4,7 @@ import os
 
 from .base import (Gdk, Gio, GLib, Gtk, Pango, TAGS, _, clear, css, debug, fmt_size, label,
                    rgba, settings, sym, tag_name, xdg_dir)
-from . import dnd, model
+from . import dnd, model, netdrive
 from .dialogs import ask_text
 from .thumbs import icons
 
@@ -174,6 +174,7 @@ class Places:
                      ("mount-added", "mount-removed", "mount-changed", "volume-added", "volume-removed",
                       "volume-changed", "drive-connected", "drive-disconnected", "drive-changed")]
         bookmarks().listeners.append(self.build)
+        self.closed = False
         self._t = 0
         self.mark = None
         self.insert = None          # place for a dropped bookmark
@@ -188,6 +189,7 @@ class Places:
         self.build()
 
     def close(self):
+        self.closed = True
         for s in self.sigs:
             self.vm.disconnect(s)
         bookmarks().listeners.remove(self.build)
@@ -202,7 +204,7 @@ class Places:
         return True
 
     def later(self):
-        if not self._t:
+        if not self._t and not self.closed:
             def go():
                 self._t = 0
                 self.build()
@@ -330,14 +332,10 @@ class Places:
         return r
 
     def _usage(self, r, path):
-        try:
-            s = os.statvfs(path)
-        except OSError:
-            return
-        total, free = s.f_blocks * s.f_frsize, s.f_bavail * s.f_frsize
+        total, avail, free = netdrive.space(path, self.later) or (0, 0, 0)
         if total:
-            r.add_usage(1 - s.f_bfree / s.f_blocks)
-            r.set_tooltip_text(_("%s free of %s") % (fmt_size(free), fmt_size(total)))
+            r.add_usage(1 - free / total)
+            r.set_tooltip_text(_("%s free of %s") % (fmt_size(avail), fmt_size(total)))
 
     def select(self, uri):
         for r in self.list.get_children():
@@ -587,10 +585,12 @@ class Tree:
         """The rows below “it” become the folders that exist"""
         m = self.store
         path = Gio.File.new_for_uri(m[it][0]).get_path()
-        names = []
+        names, drives = [], netdrive.drives_in(path) if netdrive.usable(path) else {}
         try:
-            with os.scandir(path) as s:
-                names = [e.name for e in s if (settings["show_hidden"] or not e.name.startswith(".")) and e.is_dir()]
+            if netdrive.usable(path):
+                with os.scandir(path) as s:
+                    names = [e.name for e in s if (settings["show_hidden"] or not e.name.startswith(".")) and
+                             (e.name in drives or e.is_dir())]
         except OSError:
             pass
         want = [(GLib.filename_to_uri(os.path.join(path, n), None), n) for n in sorted(names, key=model.natural_key)]

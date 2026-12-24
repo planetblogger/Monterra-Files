@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.2 – 2026-12-25
+
+- The program no longer gets stuck when a network drive does not answer, for example after the connection was lost or while the server is switched off. Before, it ran without ever showing a window and could not be ended. Now the window opens at once, the drive is shown with a message, and its files are back as soon as it answers again.
+- If a start should ever get stuck again, `~/.cache/monterra-files/log.txt` names the place after 15 seconds.
+
 ## 1.4.1 – 2026-12-24
 
 - Icon view: the dot of a tag no longer covers the first letter of a long name, and names broken into two lines get no additional hyphen.

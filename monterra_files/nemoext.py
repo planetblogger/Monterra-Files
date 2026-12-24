@@ -8,6 +8,7 @@ import shlex
 import shutil
 import subprocess
 
+from . import netdrive
 from .base import Gio, GLib, LANG, debug, settings, spawn, split_ext
 
 SECTION = "Nemo Action"
@@ -315,7 +316,7 @@ def scripts():
 
 def templates(folder=None):
     d = folder or GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_TEMPLATES)
-    if not d or os.path.realpath(d) == os.path.realpath(GLib.get_home_dir()):
+    if not d or not netdrive.usable(d) or os.path.realpath(d) == os.path.realpath(GLib.get_home_dir()):
         return []
     return _entries(d, lambda _p: True)
 

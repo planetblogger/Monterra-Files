@@ -9,6 +9,7 @@ import time
 
 from gi.repository import GObject
 
+from . import netdrive
 from .base import (Gio, GLib, Gtk, TAGS, _, debug, fmt_date, fmt_size, local_time, natural_key, ngettext, settings,
                    split_ext, tag_name)
 
@@ -89,7 +90,7 @@ class FileItem:
         if uri:
             f = Gio.File.new_for_uri(uri) if "://" in uri else self.gfile.resolve_relative_path(uri)
             p = f.get_path()
-            if p and os.path.exists(p):
+            if p and netdrive.usable(p) and os.path.exists(p):
                 return Gio.FileIcon.new(f)
         name = i.get_attribute_as_string("metadata::custom-icon-name")
         if name:
@@ -423,6 +424,18 @@ def moved_uri(old, new):
 
 
 # --------------------------------------------------------------------- folder contents
+def silent_info(name):
+    """What is known of a network drive that does not answer"""
+    i = Gio.FileInfo()
+    i.set_name(name)
+    i.set_display_name(GLib.filename_display_name(name))
+    i.set_file_type(FT.DIRECTORY)
+    i.set_content_type("inode/directory")
+    i.set_icon(Gio.ThemedIcon.new_from_names(["folder-remote", "folder"]))
+    i.set_attribute_boolean("standard::is-hidden", name.startswith("."))
+    return i
+
+
 class Directory(GObject.GObject):
     """Contents of one location. Loads in the background and follows changes."""
 
@@ -455,8 +468,58 @@ class Directory(GObject.GObject):
         self.loading = True
         self._fresh = {}
         self._first = True
-        self.gfile.enumerate_children_async(ATTRS, Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_DEFAULT, self.cancel,
-                                            self._on_enum, self.cancel)
+        token, path = self.cancel, self.gfile.get_path() if self.gfile.is_native() else None
+
+        def start(ok):
+            if token is not self.cancel or self._closed:
+                return
+            if not ok:
+                self.loading = False
+                self.emit("failed", GLib.Error.new_literal(Gio.io_error_quark(), _("The network drive does not answer."),
+                                                           Gio.IOErrorEnum.TIMED_OUT))
+                return
+            inside = netdrive.drives_in(path) if path else {}
+
+            def answer(silent):
+                if token is not self.cancel or self._closed:
+                    return
+                if silent:
+                    self._load_without(path, {n for n, m in inside.items() if m in silent}, token)
+                else:
+                    enum()
+            netdrive.silent_ones(inside.values(), answer)
+
+        def enum():
+            self.gfile.enumerate_children_async(ATTRS, Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_DEFAULT, token,
+                                                self._on_enum, token)
+        netdrive.when_ready(path, start, 8)
+
+    def _load_without(self, path, silent, token):
+        """A network drive in this folder does not answer: show the folder all the same, the drive as a plain folder"""
+        def work():
+            out, err = {}, None
+            try:
+                for n in os.listdir(path):
+                    f = self.gfile.get_child(n)
+                    it = FileItem(f, silent_info(n)) if n in silent else query_item(f)
+                    if it:
+                        out[it.uri] = it
+            except OSError as e:
+                err = GLib.Error.new_literal(Gio.io_error_quark(), e.strerror, Gio.IOErrorEnum.FAILED)
+            GLib.idle_add(done, out, err)
+
+        def done(out, err):
+            if token is self.cancel and not self._closed:
+                self.loading = False
+                if err:
+                    self.emit("failed", err)
+                else:
+                    self.items = out
+                    self._watch()
+                    self.emit("changed")
+                    self.emit("loaded")
+            return False
+        threading.Thread(target=work, daemon=True).start()
 
     def _on_enum(self, f, res, token):
         try:
@@ -626,10 +689,13 @@ class ListDirectory(Directory):
         token, uris = self.cancel, self._uris()
         tag = self.uri[len(TAGGED):] if self.uri.startswith(TAGGED) else None
 
-        def work():
+        def work(silent):
             out = {}
             for u in uris:
-                it = query_item(Gio.File.new_for_uri(u))
+                f = Gio.File.new_for_uri(u)
+                if silent and netdrive.remote(f.get_path()) in silent:
+                    continue
+                it = query_item(f)
                 if it and (tag is None or it.tag == tag):
                     out[u] = it
             GLib.idle_add(done, out)
@@ -641,7 +707,8 @@ class ListDirectory(Directory):
                 self.emit("changed")
                 self.emit("loaded")
             return False
-        threading.Thread(target=work, daemon=True).start()
+        netdrive.silent_ones({netdrive.remote(Gio.File.new_for_uri(u).get_path()) for u in uris} - {None},
+                             lambda silent: threading.Thread(target=work, args=(silent,), daemon=True).start())
 
     def refresh_items(self, _uris):
         self.load()
@@ -847,7 +914,7 @@ class SearchDirectory(Directory):
                     self.items[new.uri] = new
 
     def drop_missing(self):
-        gone = [u for u, i in self.items.items() if not i.gfile.query_exists(None)]
+        gone = [u for u, i in self.items.items() if netdrive.usable(i.path) and not i.gfile.query_exists(None)]
         for u in gone:
             self.items.pop(u)
         self.emit("changed")
@@ -874,7 +941,7 @@ def location_title(uri):
         return _("Home folder")
     m = None
     try:
-        if not p or p.startswith(("/media/", "/mnt/", "/run/media/", "/run/user/")):
+        if not p or p.startswith(("/media/", "/mnt/", "/run/media/", "/run/user/")) and not netdrive.remote(p):
             m = f.find_enclosing_mount(None)
     except GLib.Error:
         pass
@@ -906,7 +973,8 @@ class Counter:
         if item.count is not None or not item.is_dir:
             return
         mode = settings["item_counts"]
-        if mode == "never" or (mode == "local" and not item.gfile.is_native()):
+        if mode == "never" or (mode == "local" and not item.gfile.is_native()) or \
+                item.path and not netdrive.usable(item.path):
             return
         item.count = -1
         with self.cond:

@@ -13,7 +13,7 @@ import time
 import traceback
 
 from .base import (DEFAULTS, Gdk, Gio, GLib, Gtk, ROOT, _, confirm, debug, error_dialog, ngettext, now, settings, spawn)
-from . import APP_ID, VERSION, model, nemoext, ops
+from . import APP_ID, VERSION, model, nemoext, netdrive, ops
 from .opsui import Progress
 from .window import Window
 
@@ -121,6 +121,7 @@ class App(Gtk.Application):
                     ("trash:", "recent:", "network:", "computer:")) else
                     Gio.File.new_for_path(os.path.join(cwd, os.path.expanduser(a))).get_uri())
         if service:                     # the installer or the settings made us the standard while we were running
+            faulthandler.cancel_dump_traceback_later()
             self.serve(True)
             self.hold()
             GLib.timeout_add_seconds(20, lambda: self.release() and False)
@@ -137,7 +138,7 @@ class App(Gtk.Application):
         for u in uris:
             f = Gio.File.new_for_uri(u)
             sel = None
-            if select or f.is_native() and f.query_file_type(0, None) not in (Gio.FileType.DIRECTORY, Gio.FileType.UNKNOWN):
+            if select or f.is_native() and netdrive.is_folder(f.get_path()) is False:
                 par = f.get_parent()
                 if par:
                     u, sel = par.get_uri(), [u]
@@ -163,6 +164,7 @@ class App(Gtk.Application):
             settings.data = {**copy.deepcopy(DEFAULTS), **{k: settings.data[k] for k in KEEP}}
             w = Window(self, None, None)
         w.present_with_time(Gtk.get_current_event_time())
+        faulthandler.cancel_dump_traceback_later()
         return w
 
     def each_window(self, fn):
@@ -990,6 +992,7 @@ def log_errors():
     except OSError:
         return
     faulthandler.enable(f)
+    faulthandler.dump_traceback_later(15, file=f)       # if no window comes, the log shows where the start is stuck
 
     def note(text):
         f.write("%s [%d] %s\n" % (time.strftime("%F %T"), os.getpid(), text))
@@ -1048,6 +1051,13 @@ def main():
         code = app.run(sys.argv)
     finally:
         settings.save()
+    faulthandler.cancel_dump_traceback_later()
     note("end")
+    try:                                # a worker stuck on a dead drive keeps the process: at least free the name
+        bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+        bus.set_exit_on_close(False)
+        bus.close_sync(None)
+    except GLib.Error:
+        pass
     sys.stdout.flush()
     os._exit(code)                      # do not wait for preview threads

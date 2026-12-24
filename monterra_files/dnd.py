@@ -4,7 +4,7 @@ import cairo
 from gi.repository import PangoCairo
 
 from .base import Gdk, Gio, GLib, Gtk, rounded, theme_color
-from . import model
+from . import model, netdrive
 from .thumbs import icons
 
 URI_LIST = 0
@@ -18,6 +18,10 @@ _fs = {}                # address -> file system, only for the length of one dra
 
 def filesystem(uri):
     if uri not in _fs:
+        drive = netdrive.remote(Gio.File.new_for_uri(uri).get_path())
+        if drive:
+            _fs[uri] = drive
+            return drive
         try:
             _fs[uri] = Gio.File.new_for_uri(uri).query_info("id::filesystem", 0, None) \
                 .get_attribute_string("id::filesystem")

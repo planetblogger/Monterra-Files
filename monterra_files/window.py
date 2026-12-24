@@ -5,7 +5,7 @@ import time
 
 from .base import (Gdk, Gio, GLib, Gtk, Pango, TAGS, _, clear, css, fmt_size, icon_button, label, ngettext, now,
                    rounded, settings, spawn, sym, tag_name, theme_color, xdg_dir)
-from . import dnd, model, nemoext, ops
+from . import dnd, model, nemoext, netdrive, ops
 from .backdrop import Backdrop
 from .places import XDG, Places, Tree, bookmarks
 from .dialogs import BulkRename
@@ -765,11 +765,9 @@ class Window(Gtk.ApplicationWindow):
         elif getattr(d, "truncated", False):
             t += " – " + _("more results not shown")
         elif tab.uri.startswith("file:") and tab.query is None:
-            try:
-                s = os.statvfs(Gio.File.new_for_uri(tab.uri).get_path())
-                t += ", " + _("%s available") % fmt_size(s.f_bavail * s.f_frsize)
-            except OSError:
-                pass
+            s = netdrive.space(Gio.File.new_for_uri(tab.uri).get_path())
+            if s:
+                t += ", " + _("%s available") % fmt_size(s[1])
         self.status.set_text(t)
 
     def jobs_changed(self):
@@ -812,7 +810,7 @@ class Window(Gtk.ApplicationWindow):
             f = Gio.File.new_for_uri(u)
             if n or not u.startswith("file:"):
                 ic = Gio.ThemedIcon.new(model.location_icon(u))
-                if u.startswith("file:"):
+                if u.startswith("file:") and netdrive.usable(f.get_path()):
                     try:
                         ic = f.query_info("standard::icon", 0, None).get_icon()
                     except GLib.Error:
@@ -885,6 +883,9 @@ class Window(Gtk.ApplicationWindow):
             return
         self._comp_dir = d
         self.comp_store.clear()
+        if not netdrive.usable(os.path.expanduser(d)):
+            self._comp_dir = None
+            return
         try:
             with os.scandir(os.path.expanduser(d)) as s:
                 names = sorted(x.name for x in s if x.is_dir())

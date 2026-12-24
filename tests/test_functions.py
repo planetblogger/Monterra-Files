@@ -2,7 +2,7 @@
 # sidebar, dialogs, previews, properties … – needs a display: dbus-run-session -- python3 tests/test_functions.py
 import os, shutil, subprocess, sys, tempfile, time, traceback, zipfile
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
-from monterra_files import app as A, base, dialogs, dnd, model, nemoext, ops, places, preview, props, thumbs, window as W
+from monterra_files import app as A, base, dialogs, dnd, model, nemoext, netdrive, ops, places, preview, props, thumbs, window as W
 from monterra_files.base import Gdk, Gio, GLib, Gtk, settings
 settings.save = lambda: False
 settings.data = dict(base.DEFAULTS, folders={}, tagged=[], servers=[], column_widths={}, recent_dests=[], tag_names={}, disabled_actions=[])
@@ -610,6 +610,31 @@ def folder_and_its_contents():
         if act == "cut": os.makedirs(D + "/dorthin"); app._paste(T.win.tab, U + "/dorthin")
         pump(.6); d = dialogs_open(); [x.response(1) for x in d]; idle(); assert not d, act + ": the file inside was asked for although the folder is gone"; assert "zusammen" not in ls(); assert act != "cut" or ls("dorthin") == ["zusammen"], ls("dorthin")
     T.run("view_grid"); pump(.2)
+
+@test
+def network_drive_lost():
+    # bindfs plays the server; stopping it is what a lost connection looks like
+    if not shutil.which("bindfs"): return print("  bindfs is not installed")
+    w("server/auf dem nas.txt"); w("server/ordner/x.txt"); os.makedirs(D + "/NAS drive"); m = D + "/NAS drive"; u = GLib.filename_to_uri(m, None); os.symlink(m, D + "/zum nas")
+    p = subprocess.Popen(["bindfs", "-f", "-o", "fsname=nas:/share,subtype=sshfs", D + "/server", m], stderr=subprocess.DEVNULL); time.sleep(.6); netdrive._table = (0, frozenset()); fresh, netdrive.FRESH = netdrive.FRESH, .3
+    gaps, last = [0], [time.time()]
+    def tick(): gaps.append(time.time() - last[0]); last[0] = time.time(); return True
+    timer = GLib.timeout_add(20, tick)
+    try:
+        if netdrive.remote(m + "/ordner") != m: return print("  the drive could not be mounted")
+        assert netdrive.remote(D + "/zum nas/ordner") == m and netdrive.remote(D) is None
+        go(u); assert set(names()) == {"auf dem nas.txt", "ordner"}; pump(.5); assert netdrive.space(m); pick("ordner"); T.win.tab.toggle_tag("red"); pump(.3)
+        os.kill(p.pid, 19); pump(.6); gaps.clear(); last[0] = time.time()
+        T.run("reload"); pump(until=lambda: not T.win.tab.directory.loading); assert T.win.tab.empty.get_visible() and not T.win.tab.view.items
+        go(U); assert "NAS drive" in names() and "zum nas" in names() and "a.txt" in names(), names(); assert next(i for i in T.win.tab.view.items if i.name == "NAS drive").is_dir
+        go(U + "/zum%20nas"); assert T.win.tab.empty.get_visible(); go(model.TAGGED + "red"); go(U); x = app.new_window(u); pump(.4); assert x.get_visible(); x.close()
+        T.run("tree"); pump(.5); go(U + "/sub"); go(U); T.run("tree"); pump(.3); T.win.places.build(); T.win._title_menu(T.win.b_title); dnd._fs.clear(); dnd.pick_action([U + "/a.txt"], u, Gdk.ModifierType(0), dnd.ALL); dnd._fs.clear()
+        for v in ("list", "columns", "gallery", "grid"): T.run("view_" + v); pump(.2)
+        w("neu trotz nas.txt"); pump(.6); assert "neu trotz nas.txt" in names(); app._follow(ops.Trash([])) ; pump(.2)
+        T.run("location"); T.win.entry.set_text(m + "/or"); pump(.1); key(Gdk.KEY_Escape); assert max(gaps) < 1, "the window stood still for %.1f s" % max(gaps)
+        os.kill(p.pid, 18); pump(1); go(u); assert "ordner" in names(), "the drive is back but not its files"
+    finally:
+        GLib.source_remove(timer); netdrive.FRESH = fresh; os.kill(p.pid, 18); go(U); subprocess.run(["fusermount3", "-uz", m]); p.kill(); settings["tagged"] = []
 
 def main():
     setup(); only = sys.argv[1:]

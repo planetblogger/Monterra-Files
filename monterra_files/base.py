@@ -15,6 +15,8 @@ gi.require_version("GdkPixbuf", "2.0")
 gi.require_version("PangoCairo", "1.0")
 from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango  # noqa: E402
 
+from . import netdrive  # noqa: E402
+
 HERE = os.path.dirname(os.path.realpath(__file__))
 ROOT = os.path.dirname(HERE)
 CONFIG_DIR = os.path.join(GLib.get_user_config_dir(), "monterra-files")
@@ -244,6 +246,8 @@ def split_ext(name):
 
 def xdg_dir(kind):
     p = GLib.get_user_special_dir(kind)
+    if p and netdrive.remote(p):
+        return p                        # looking could take minutes
     return p if p and os.path.isdir(p) and os.path.realpath(p) != os.path.realpath(GLib.get_home_dir()) else None
 
 
