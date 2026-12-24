@@ -4,13 +4,13 @@
 
 The file manager of the **Monterra** family for Linux Mint / Cinnamon: a floating sidebar, five views and the functions you know from Nemo. Colours, window buttons and icons come from the active theme, light or dark, in every accent colour.
 
-![Icon view](previews/icons.jpg)
+![Monterra Files](previews/monterra-files.jpg)
 
-| Columns | Gallery |
+| Five views | Gallery and quick preview |
 |---|---|
-| ![](previews/columns.jpg) | ![](previews/gallery.jpg) |
-| **Two panes** | **Search** |
-| ![](previews/panes.jpg) | ![](previews/search.jpg) |
+| ![Five views](previews/five-views.jpg) | ![Gallery and quick preview](previews/gallery-preview.jpg) |
+| **Two panes** | **Transparency with blur** |
+| ![Two panes](previews/two-panes.jpg) | ![Transparency with blur](previews/transparency.jpg) |
 
 ## Installation
 

@@ -4,13 +4,13 @@
 
 Der Dateimanager der **Monterra**-Familie für Linux Mint / Cinnamon: schwebende Seitenleiste, fünf Ansichten und die Funktionen, die du von Nemo kennst. Farben, Fensterknöpfe und Symbole kommen aus dem aktiven Theme, hell wie dunkel und in jeder Akzentfarbe.
 
-![Symbolansicht](previews/icons.jpg)
+![Monterra Files](previews/monterra-files.jpg)
 
-| Spalten | Galerie |
+| Fünf Ansichten | Galerie und Schnellvorschau |
 |---|---|
-| ![](previews/columns.jpg) | ![](previews/gallery.jpg) |
-| **Zwei Bereiche** | **Suche** |
-| ![](previews/panes.jpg) | ![](previews/search.jpg) |
+| ![Fünf Ansichten](previews/five-views.jpg) | ![Galerie und Schnellvorschau](previews/gallery-preview.jpg) |
+| **Zwei Bereiche** | **Transparenz mit Unschärfe** |
+| ![Zwei Bereiche](previews/two-panes.jpg) | ![Transparenz mit Unschärfe](previews/transparency.jpg) |
 
 ## Installation
 
