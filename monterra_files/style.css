@@ -1,0 +1,167 @@
+/* Monterra Files – colours come from the active GTK theme, only shapes are set here */
+
+.mf-browser.csd:not(.maximized):not(.fullscreen):not(.tiled):not(.tiled-top):not(.tiled-left):not(.tiled-right):not(.tiled-bottom),
+.mf-browser.csd:not(.maximized):not(.fullscreen):not(.tiled) > decoration { border-radius: 14px; }
+.mf-window.maximized .mf-root, .mf-window.fullscreen .mf-root, .mf-window.tiled .mf-root,
+.mf-window.solid-csd .mf-root { border-radius: 0; }
+.titlebar.mf-notitle, .mf-notitle { min-height: 0; padding: 0; margin: 0; border: none; box-shadow: none; background: none; }
+.mf-window { background-color: @theme_base_color; }
+.mf-window > headerbar, .mf-window > headerbar:backdrop { background: @theme_base_color; border: none; box-shadow: none; min-height: 40px; }
+.mf-window undershoot, .mf-window overshoot { background: none; box-shadow: none; }
+.mf-root { background-color: @theme_base_color; border-radius: 14px; }
+
+/* sidebar: floating card */
+.mf-side {
+  margin: 8px 3px 8px 8px; border-radius: 12px;
+  background-color: mix(@theme_bg_color, @theme_base_color, 0.25);
+  box-shadow: 0 0 0 1px alpha(@theme_fg_color, 0.08), 0 2px 8px alpha(black, 0.10);
+}
+.mf-window.maximized .mf-side { border-radius: 10px; }
+.mf-side-top { min-height: 40px; padding: 4px 6px 0 10px; }
+.mf-main > separator, .mf-panes > separator { background: none; border: none; min-width: 5px; box-shadow: none; }
+paned.mf-panes.horizontal > separator { background-color: transparent; background-image: linear-gradient(to right, transparent 2px, alpha(@theme_fg_color, 0.16) 2px, alpha(@theme_fg_color, 0.16) 3px, transparent 3px); }
+paned.mf-panes.vertical > separator { background-color: transparent; min-height: 5px; background-image: linear-gradient(to bottom, transparent 2px, alpha(@theme_fg_color, 0.16) 2px, alpha(@theme_fg_color, 0.16) 3px, transparent 3px); }
+.mf-places, .mf-places list, .mf-places viewport { background: none; border: none; }
+.mf-places list { padding: 2px 8px 10px 8px; }
+.mf-place { padding: 5px 7px; border-radius: 7px; margin: 0; outline: none; background: none; border: 1px solid transparent;
+            color: @theme_fg_color; }
+.mf-place:hover { background-color: alpha(@theme_fg_color, 0.05); }
+.mf-place:selected, .mf-place:selected:hover, .mf-place:selected:backdrop { background-color: alpha(@theme_fg_color, 0.11); color: @theme_fg_color; }
+.mf-place:selected label { color: @theme_fg_color; }
+.mf-place-icon, .mf-place:selected .mf-place-icon { color: @theme_selected_bg_color; }
+.mf-place-icon:backdrop { color: alpha(@theme_fg_color, 0.6); }
+.mf-unmounted label, .mf-unmounted .mf-place-icon { opacity: 0.55; }
+.mf-drop-into, .mf-place.mf-drop-into { background-color: @theme_selected_bg_color; color: @theme_selected_fg_color; }
+.mf-drop-into label, .mf-drop-into image, .mf-place.mf-drop-into .mf-place-icon { color: @theme_selected_fg_color; }
+.mf-place.mf-drop-before { border-top-color: @theme_selected_bg_color; border-radius: 0; }
+.mf-place.mf-drop-after { border-bottom-color: @theme_selected_bg_color; border-radius: 0; }
+.mf-section { padding: 11px 6px 3px 7px; background: none; outline: none; border: none; }
+.mf-section label { font-size: 0.84em; font-weight: 700; color: alpha(@theme_fg_color, 0.55); }
+.mf-chevron { color: alpha(@theme_fg_color, 0); }
+.mf-section:hover .mf-chevron { color: alpha(@theme_fg_color, 0.55); }
+.mf-eject { min-width: 18px; min-height: 18px; padding: 0; border-radius: 9px; border: none; background: none; box-shadow: none; }
+.mf-eject:hover { background-color: alpha(@theme_fg_color, 0.14); }
+.mf-usage, .mf-usage trough, .mf-usage progress { min-height: 3px; border-radius: 2px; border: none; box-shadow: none; }
+.mf-usage trough { background-color: alpha(@theme_fg_color, 0.12); }
+.mf-usage progress { background-image: none; background-color: alpha(@theme_selected_bg_color, 0.75); }
+.mf-usage.full progress { background-color: #FF453A; }
+.mf-tree, .mf-tree:not(:selected) { background: none; }
+.mf-tree { padding: 4px; }
+.mf-tree:selected { background-color: alpha(@theme_fg_color, 0.12); color: @theme_fg_color; }
+
+/* window buttons: shape and colour of the theme */
+.titlebar.mf-controls, .titlebar.mf-controls:backdrop {
+  background: none; border: none; box-shadow: none; min-height: 0; padding: 0; margin: 0; border-radius: 0;
+}
+
+/* toolbar */
+.mf-toolbar { min-height: 40px; padding: 9px 12px 5px 6px; }
+.mf-noside .mf-toolbar { padding-left: 14px; }
+.mf-toolbar button.mf-tool, .mf-side button.mf-tool, button.mf-tool {
+  min-width: 26px; min-height: 26px; padding: 2px 4px; border-radius: 99px; border: none; background: none;
+  box-shadow: none; color: alpha(@theme_fg_color, 0.85); outline: none;
+}
+button.mf-tool:hover { background-color: alpha(@theme_fg_color, 0.09); }
+button.mf-tool:active { background-color: alpha(@theme_fg_color, 0.18); }
+button.mf-tool:disabled { color: alpha(@theme_fg_color, 0.28); }
+button.mf-tool:backdrop { color: alpha(@theme_fg_color, 0.55); }
+button.mf-tool.on, button.mf-tool.on:hover { background-color: alpha(@theme_fg_color, 0.14); color: @theme_fg_color; }
+.mf-capsule {
+  padding: 2px; border-radius: 99px;
+  background-color: mix(@theme_bg_color, @theme_base_color, 0.35);
+  box-shadow: 0 0 0 1px alpha(@theme_fg_color, 0.09), 0 1px 4px alpha(black, 0.08);
+}
+.mf-title { font-weight: 700; font-size: 1.12em; padding: 3px 8px; border-radius: 8px; border: none; background: none;
+            box-shadow: none; color: @theme_fg_color; }
+.mf-title:hover { background-color: alpha(@theme_fg_color, 0.06); }
+.mf-title:backdrop { color: alpha(@theme_fg_color, 0.55); }
+entry.mf-location, entry.mf-search { border-radius: 99px; min-height: 28px; padding: 1px 12px; }
+
+/* contents */
+.mf-canvas, .mf-view, .mf-view viewport, .mf-text, .mf-text text { background-color: @theme_base_color; color: @theme_text_color; }
+.mf-view { border: none; }
+treeview.mf-rows, treeview.mf-rows:selected, treeview.mf-rows:selected:focus, treeview.mf-rows:hover {
+  background-color: transparent; background-image: none; border: none; outline: none; box-shadow: none;
+}
+.mf-list, .mf-columns scrolledwindow { background-color: @theme_base_color; }
+treeview.mf-rows { color: @theme_text_color; -GtkTreeView-vertical-separator: 0; }
+treeview.mf-rows:selected, treeview.mf-rows:selected:focus { color: @theme_text_color; }
+treeview.mf-rows.mf-lit:selected, treeview.mf-rows.mf-lit:selected:focus { color: @theme_selected_fg_color; }
+treeview.mf-rows header button { background: none; border: none; box-shadow: none; padding: 4px 8px; font-weight: 600; font-size: 0.92em;
+                                 color: alpha(@theme_fg_color, 0.65); border-bottom: 1px solid alpha(@theme_fg_color, 0.10); }
+treeview.mf-rows header button:hover { color: @theme_fg_color; }
+.mf-grip separator { background-color: alpha(@theme_fg_color, 0.12); }
+.mf-strip { border-top: 1px solid alpha(@theme_fg_color, 0.10); }
+entry.mf-rename { min-height: 0; padding: 2px 6px; border-radius: 6px; border: 1px solid @theme_selected_bg_color;
+                  background-color: @theme_base_color; color: @theme_text_color; box-shadow: 0 0 0 2px alpha(@theme_selected_bg_color, 0.35); }
+.mf-empty { color: alpha(@theme_fg_color, 0.45); }
+.mf-empty-title { font-size: 1.25em; font-weight: 700; }
+
+/* tabs */
+.mf-tabs, .mf-tabs stack, .mf-tabs > header { background: none; border: none; box-shadow: none; }
+.mf-tabs > header { padding: 0 10px 6px 6px; margin: 0; }
+.mf-tabs > header tabs { margin: 0; padding: 2px; border-radius: 99px; background-color: alpha(@theme_fg_color, 0.06); }
+.mf-tabs > header tab { min-height: 22px; padding: 1px 8px; margin: 0; border-radius: 99px; border: none; background: none; box-shadow: none;
+                        color: alpha(@theme_fg_color, 0.65); }
+.mf-tabs > header tab:hover { background-color: alpha(@theme_fg_color, 0.05); }
+.mf-tabs > header tab:checked { background-color: @theme_base_color; color: @theme_fg_color; box-shadow: 0 0 0 1px alpha(@theme_fg_color, 0.10); }
+.mf-tabs > header tab:checked label { color: @theme_fg_color; font-weight: 600; }
+.mf-tabclose { min-width: 16px; min-height: 16px; padding: 0; border: none; background: none; box-shadow: none; border-radius: 8px; opacity: 0; }
+tab:hover .mf-tabclose { opacity: 1; }
+.mf-tabclose:hover { background-color: alpha(@theme_fg_color, 0.15); }
+.mf-pane.mf-active > notebook > header tab:checked { box-shadow: 0 0 0 1.5px @theme_selected_bg_color; }
+
+/* bars */
+.mf-bar { padding: 5px 14px 7px 10px; border-bottom: 1px solid alpha(@theme_fg_color, 0.09); }
+.mf-bar button, .mf-bar entry, .mf-bar combobox button { min-height: 22px; padding: 1px 9px; }
+.mf-bar button.mf-tool { padding: 1px 4px; min-width: 22px; }
+.mf-bar-title { font-weight: 700; }
+.mf-admin { background-color: alpha(#FF9F0A, 0.18); }
+.mf-seg button { border-radius: 7px; border: none; background: none; box-shadow: none; color: @theme_fg_color; }
+.mf-seg button:hover { background-color: alpha(@theme_fg_color, 0.06); }
+.mf-seg button:checked, .mf-seg button:checked:hover { background-color: alpha(@theme_fg_color, 0.14); color: @theme_fg_color; }
+.mf-seg button:checked label { color: @theme_fg_color; font-weight: 600; }
+.mf-path { padding: 3px 12px; border-top: 1px solid alpha(@theme_fg_color, 0.09); }
+.mf-crumb { padding: 1px 6px; min-height: 20px; border: none; background: none; box-shadow: none; border-radius: 6px; font-size: 0.92em;
+            color: alpha(@theme_fg_color, 0.75); }
+.mf-crumb:hover { background-color: alpha(@theme_fg_color, 0.07); }
+.mf-status { padding: 1px 12px 2px 12px; border-top: 1px solid alpha(@theme_fg_color, 0.09); min-height: 22px; }
+.mf-status label { font-size: 0.92em; color: alpha(@theme_fg_color, 0.7); }
+scale.mf-zoom { padding: 0; min-height: 0; }
+scale.mf-zoom slider { min-width: 12px; min-height: 12px; margin: -5px; }
+scale.mf-zoom trough { min-height: 3px; background-color: alpha(@theme_fg_color, 0.18); }
+.mf-menubar { background: none; border: none; box-shadow: none; padding: 4px 10px 0 10px; }
+.mf-toast { padding: 9px 18px; border-radius: 99px; background-color: rgba(32, 32, 34, 0.94); color: white; box-shadow: 0 3px 12px alpha(black, 0.3); }
+.mf-toast label { color: white; }
+.mf-toast button.mf-link label { color: #6CB6FF; font-weight: 700; }
+button.mf-link { padding: 0 4px; border: none; background: none; box-shadow: none; min-height: 0; }
+button.mf-link label { color: @theme_selected_bg_color; }
+
+/* details */
+.mf-info, .mf-info viewport { background-color: @theme_base_color; border: none; }
+.mf-info-title { font-size: 1.15em; font-weight: 700; }
+.mf-info-head, .mf-bold { font-weight: 700; }
+.mf-dim { color: alpha(@theme_fg_color, 0.62); }
+.mf-small { font-size: 0.9em; }
+.mf-mono { font-family: monospace; font-size: 0.88em; }
+.mf-text { font-size: 0.95em; }
+.mf-error { color: #E5484D; }
+button.mf-dot { padding: 2px; min-width: 18px; min-height: 18px; border: none; background: none; box-shadow: none; border-radius: 99px; }
+button.mf-dot:hover { background-color: alpha(@theme_fg_color, 0.12); }
+menuitem.mf-tagitem:hover { background: none; }
+.mf-dialog-title { font-size: 1.15em; font-weight: 700; }
+.mf-job-title { font-weight: 600; }
+.mf-iconbtn { padding: 4px; }
+.mf-cards { border-radius: 10px; background-color: alpha(@theme_fg_color, 0.045); }
+.mf-cards row { background: none; border-bottom: 1px solid alpha(@theme_fg_color, 0.07); padding: 0; }
+.mf-cards row:last-child { border-bottom: none; }
+.mf-key { padding: 2px 8px; border-radius: 6px; background-color: alpha(@theme_fg_color, 0.09); font-size: 0.9em; }
+
+/* transparency: both areas are painted by the window itself */
+.mf-glass, .mf-glass.background, .mf-glass .mf-root, .mf-glass .mf-side, .mf-glass .mf-right, .mf-glass paned, .mf-glass stack,
+.mf-glass scrolledwindow, .mf-glass viewport, .mf-glass notebook, .mf-glass notebook > stack, .mf-glass notebook > header,
+.mf-glass .mf-canvas, .mf-glass .mf-view, .mf-glass .mf-list, .mf-glass .mf-columns scrolledwindow, .mf-glass .mf-info,
+.mf-glass .mf-info viewport, .mf-glass .mf-text, .mf-glass .mf-text text, .mf-glass treeview.mf-rows,
+.mf-glass treeview.mf-rows header, .mf-glass treeview.mf-rows header button { background-color: transparent; background-image: none; }
+.mf-glass .mf-capsule { background-color: alpha(mix(@theme_bg_color, @theme_base_color, 0.35), 0.6); }
+.mf-glass .mf-tabs > header tab:checked { background-color: alpha(@theme_base_color, 0.6); }
