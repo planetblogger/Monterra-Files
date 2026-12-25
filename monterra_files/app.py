@@ -12,7 +12,8 @@ import sys
 import time
 import traceback
 
-from .base import (DEFAULTS, Gdk, Gio, GLib, Gtk, ROOT, _, confirm, debug, error_dialog, ngettext, now, settings, spawn)
+from .base import (DEFAULTS, Gdk, Gio, GLib, Gtk, ROOT, _, confirm, debug, error_dialog, ngettext, now, settings, spawn,
+                   tidy)
 from . import APP_ID, VERSION, model, nemoext, netdrive, ops
 from .opsui import Progress
 from .window import Window
@@ -696,6 +697,7 @@ class App(Gtk.Application):
                     i.connect("activate", lambda _i, x=a: self.drop(uris, dest, x, tab))
                 m.append(i)
             m.show_all()
+            tidy(m)
             m.attach_to_widget(win, None)
             m.popup_at_pointer(None)
             self._menu = m

@@ -252,6 +252,15 @@ def xdg_dir(kind):
 
 
 # --------------------------------------------------------------------- small widgets
+def tidy(menu):
+    """Room for check marks only in the menus that have some"""
+    items = menu.get_children()
+    menu.set_reserve_toggle_size(any(isinstance(i, Gtk.CheckMenuItem) for i in items))
+    for i in items:
+        if i.get_submenu():
+            tidy(i.get_submenu())
+
+
 def css(widget, *classes):
     c = widget.get_style_context()
     for x in classes:

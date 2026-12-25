@@ -1,6 +1,6 @@
 # Monterra Files – list view, column view and gallery
 # License: GPL-3.0-or-later
-from .base import Gdk, GLib, Gtk, Pango, TAG_COLORS, _, css, rounded, settings, theme_color
+from .base import Gdk, GLib, Gtk, Pango, TAG_COLORS, _, css, rounded, settings, theme_color, tidy
 from . import dnd, model
 from .grid import GridView
 from .preview import BigPreview, InfoPanel
@@ -551,6 +551,7 @@ class ListView:
             i.connect("toggled", lambda _i, k=key: self.tab.toggle_column(k))
             m.append(i)
         m.show_all()
+        tidy(m)
         m.attach_to_widget(self.tv, None)
         m.popup_at_pointer(ev)
         return True

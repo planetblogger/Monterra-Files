@@ -6,7 +6,7 @@ import os
 import pwd
 import threading
 
-from .base import (Gdk, Gio, GLib, Gtk, _, confirm, css, debug, fmt_date, fmt_size, label, ngettext)
+from .base import (Gdk, Gio, GLib, Gtk, _, confirm, css, debug, fmt_date, fmt_size, label, ngettext, tidy)
 from . import model, ops
 from .preview import Picture, TagRow, details
 
@@ -112,6 +112,7 @@ class Properties(Gtk.Window):
         m.append(a)
         m.append(r)
         m.show_all()
+        tidy(m)
         m.attach_to_widget(b, None)
         m.popup_at_widget(b, Gdk.Gravity.SOUTH_WEST, Gdk.Gravity.NORTH_WEST, None)
 

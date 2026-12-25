@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.3 – 2026-12-25
+
+- Menus have a new look: more room inside, round corners, a soft shadow, inset separators, and submenus with a little distance to the menu they belong to. Menus without check marks no longer have an empty column on the left. The colours still come from your theme.
+
 ## 1.4.2 – 2026-12-25
 
 - The program no longer gets stuck when a network drive does not answer, for example after the connection was lost or while the server is switched off. Before, it ran without ever showing a window and could not be ended. Now the window opens at once, the drive is shown with a message, and its files are back as soon as it answers again.

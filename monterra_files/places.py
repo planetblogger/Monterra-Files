@@ -3,7 +3,7 @@
 import os
 
 from .base import (Gdk, Gio, GLib, Gtk, Pango, TAGS, _, clear, css, debug, fmt_size, label,
-                   rgba, settings, sym, tag_name, xdg_dir)
+                   rgba, settings, sym, tag_name, tidy, xdg_dir)
 from . import dnd, model, netdrive
 from .dialogs import ask_text
 from .thumbs import icons
@@ -445,6 +445,7 @@ class Places:
             i.connect("toggled", lambda _i, key=k: self._hide(key))
             m.append(i)
         m.show_all()
+        tidy(m)
         m.attach_to_widget(self.list, None)
         m.popup_at_pointer(ev)
 
@@ -498,6 +499,7 @@ class Places:
             item(_("Open in terminal"), lambda: app.open_terminal(r.uri, win))
             item(_("Properties"), lambda: app.properties([r.uri], win))
         m.show_all()
+        tidy(m)
         m.attach_to_widget(self.list, None)
         m.popup_at_pointer(ev)
 

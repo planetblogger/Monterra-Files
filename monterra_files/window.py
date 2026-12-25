@@ -4,7 +4,7 @@ import os
 import time
 
 from .base import (Gdk, Gio, GLib, Gtk, Pango, TAGS, _, clear, css, fmt_size, icon_button, label, ngettext, now,
-                   rounded, settings, spawn, sym, tag_name, theme_color, xdg_dir)
+                   rounded, settings, spawn, sym, tag_name, theme_color, tidy, xdg_dir)
 from . import dnd, model, nemoext, netdrive, ops
 from .backdrop import Backdrop
 from .places import XDG, Places, Tree, bookmarks
@@ -177,6 +177,7 @@ class Pane(Gtk.Box):
                 i.connect("activate", lambda _i, f=fn: f())
                 m.append(i)
             m.show_all()
+            tidy(m)
             m.attach_to_widget(self.nb, None)
             m.popup_at_pointer(ev)
             return True
@@ -1408,6 +1409,7 @@ class Window(Gtk.ApplicationWindow):
 
     def _pop(self, widget, menu, ev=None):
         menu.show_all()
+        tidy(menu)
         menu.attach_to_widget(widget if widget is not None else self, None)
         menu.connect("selection-done", lambda m: GLib.timeout_add(1000, lambda: m.destroy() and False))
         self._menu = menu
@@ -1433,7 +1435,7 @@ class Window(Gtk.ApplicationWindow):
             i = Gtk.CheckMenuItem(label=_(n), active=k == s, draw_as_radio=True)
             i.connect("activate", lambda _i, x=k: self.tab.sort_by(x, False if x != s else None))
             sorts.append(i)
-        head = Gtk.MenuItem(label=_("Sort by"), sensitive=False)
+        head = css(Gtk.MenuItem(label=_("Sort by"), sensitive=False), "mf-menu-title")
         return self._fill(m, [(_("Group by"), g), None, head] + sorts +
                           [None, "reverse", "folders_first", "favorites_first"])
 
@@ -1597,6 +1599,7 @@ class Window(Gtk.ApplicationWindow):
         m = self._fill(Gtk.Menu(), spec)
         if ev is not None and ev.type == Gdk.EventType.KEY_PRESS:
             m.show_all()
+            tidy(m)
             m.attach_to_widget(self, None)
             self._menu = m
             if s and tab.view_name in ("grid", "compact"):
@@ -1677,7 +1680,7 @@ class Window(Gtk.ApplicationWindow):
         m = i.get_submenu()
         for c in m.get_children():
             m.remove(c)
-        self._fill(m, self._spec(n))
+        tidy(self._fill(m, self._spec(n)))
         m.show_all()
         if not getattr(m, "hooked", False):
             m.hooked = True
