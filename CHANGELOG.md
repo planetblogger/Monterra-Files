@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.4 – 2026-12-25
+
+- Menus are transparent now, and what lies behind them is blurred. 25 % is preset; the strength can be set under Preferences → View → Transparency → Menus (0 = opaque). In X11 sessions the program blurs itself, under Wayland the Cinnamon extension does (now version 1.1). While the extension is switched off, menus stay opaque.
+- Wayland: other windows below a transparent window can no longer shine through sharply.
+
 ## 1.4.3 – 2026-12-25
 
 - Menus have a new look: more room inside, round corners, a soft shadow, inset separators, and submenus with a little distance to the menu they belong to. Menus without check marks no longer have an empty column on the left. The colours still come from your theme.

@@ -15,6 +15,7 @@ import traceback
 from .base import (DEFAULTS, Gdk, Gio, GLib, Gtk, ROOT, _, confirm, debug, error_dialog, ngettext, now, settings, spawn,
                    tidy)
 from . import APP_ID, VERSION, model, nemoext, netdrive, ops
+from .menuglass import MenuGlass
 from .opsui import Progress
 from .window import Window
 
@@ -51,6 +52,7 @@ class App(Gtk.Application):
         p = Gtk.CssProvider()
         p.load_from_path(os.path.join(os.path.dirname(os.path.realpath(__file__)), "style.css"))
         Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), p, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        self.menu_glass = MenuGlass()
         Gtk.Window.set_default_icon_name("monterra-files")
         self.progress = Progress(self)
         ops.manager.parallel = lambda: settings["parallel"]

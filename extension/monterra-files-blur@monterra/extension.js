@@ -12,11 +12,12 @@ const GObject = imports.gi.GObject;
 const Meta = imports.gi.Meta;
 
 const APP = "monterra-files";
-const RADIUS = 14;                              // rounded corners of the window, as in its style.css
+const RADIUS = 14, MENU_RADIUS = 13;            // rounded corners of windows and menus, as in style.css
 const SETTINGS = GLib.build_filenamev([GLib.get_user_config_dir(), APP, "settings.json"]);
+const MENUS = [Meta.WindowType.MENU, Meta.WindowType.DROPDOWN_MENU, Meta.WindowType.POPUP_MENU];
 // A fine and a coarse round, each across and down. Together as strong as in X11 sessions.
 const STEPS = [1.0, 2.8];
-const DEFAULTS = { glass_side: 0, glass_main: 10 };
+const DEFAULTS = { glass_side: 0, glass_main: 10, glass_menu: 25 };
 
 // An effect without effect. Cinnamon leaves out the parts of a window that are covered or have
 // not changed – the copies would get holes there. It does not do so for windows with an effect.
@@ -43,8 +44,10 @@ function shader(corners) {
         s += `  sum += (texture2D(tex, clamp(uv + st * ${o}, a, b)) + ` +
              `texture2D(tex, clamp(uv - st * ${o}, a, b))) * ${f(w[i - 1] / total)};\n`;
     }
+    // Copies of Wayland windows bring no usable transparency along, but the desktop below is opaque.
     if (corners)
-        s += "  vec2 q = abs(uv - 0.5) * vec2(aw, ah) - vec2(aw, ah) * 0.5 + r;\n" +
+        s += "  sum = vec4(sum.rgb, 1.0);\n" +
+             "  vec2 q = abs(uv - 0.5) * vec2(aw, ah) - vec2(aw, ah) * 0.5 + r;\n" +
              "  sum *= clamp(0.5 + r - length(max(q, 0.0)) - min(max(q.x, q.y), 0.0), 0.0, 1.0);\n";
     return s + "  cogl_color_out = sum * cogl_color_in;\n}\n";
 }
@@ -146,7 +149,7 @@ class Glass {
             real(l.effect, "aw", f.width);
             real(l.effect, "ah", f.height);
         });
-        real(this.layers[this.layers.length - 1].effect, "r", square ? 0 : RADIUS * s);
+        real(this.layers[this.layers.length - 1].effect, "r", square ? 0 : (this.owner.isMenu(this.actor) ? MENU_RADIUS : RADIUS) * s);
         for (const src of this.copies.keys()) this.placeCopy(src);
     }
 
@@ -224,13 +227,21 @@ class Blur {
                 for (const k in v) if (typeof own[k] === "number") v[k] = own[k];
             }
         } catch (e) { /* no settings yet */ }
-        return v.glass_side > 0 || v.glass_main > 0;
+        return { windows: v.glass_side > 0 || v.glass_main > 0, menus: v.glass_menu > 0 };
     }
 
     isGlass(actor) {
         const w = actor.meta_window;
         return !!w && (w.get_wm_class() || "").toLowerCase() === APP && !w.get_transient_for() &&
             w.get_window_type() === Meta.WindowType.NORMAL;
+    }
+
+    // menus have no name of their own, but belong to a window or another menu of the program
+    isMenu(actor) {
+        let w = actor.meta_window;
+        if (!w || !MENUS.includes(w.get_window_type())) return false;
+        while (w.get_transient_for()) w = w.get_transient_for();
+        return (w.get_wm_class() || "").toLowerCase() === APP;
     }
 
     // since Cinnamon 6.8 the desktop pictures lie in a group of their own inside the window group
@@ -253,7 +264,9 @@ class Blur {
     }
 
     update() {
-        const now = this.wanted() ? global.window_group.get_children().filter(a => this.isGlass(a)) : [];
+        const want = this.wanted();
+        const now = global.window_group.get_children().filter(a =>
+            (want.windows && this.isGlass(a)) || (want.menus && this.isMenu(a)));
         for (const [a, g] of this.glasses) {
             if (!now.includes(a)) this.drop(a, g);
         }

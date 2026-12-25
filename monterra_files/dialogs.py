@@ -319,6 +319,7 @@ class Preferences(Gtk.Window):
         self._group(p, _("Transparency"))
         self._slider(_("Sidebar"), "glass_side", 90)
         self._slider(_("File area"), "glass_main", 90)
+        self._slider(_("Menus"), "glass_menu", 90)
         self._group(p, _("Previews"))
         where = [("local", _("Only on this computer")), ("always", _("Always")), ("never", _("Never"))]
         self._choice(_("Preview pictures"), "thumbnails", where)

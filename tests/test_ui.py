@@ -118,6 +118,10 @@ def main():
         settings["glass_side"], settings["glass_main"] = side, main_; pump(.4)
         assert win._glass == bool(side or main_)
         for v in ("list", "columns", "gallery", "grid"): run("view_" + v); pump(.1)
+    for v, a in ((40, .6), (0, 1), (25, .75)):
+        settings["glass_menu"] = v; pump(.1)
+        assert app.menu_glass.on == (v > 0 and app.menu_glass.possible())
+        c = app.menu_glass.color(); assert not app.menu_glass.possible() or abs(c.alpha - a) < .01, c.alpha
     print("glass ok")
     # column view: the tab moves on to a deeper folder
     run("view_columns"); pump(.3); v = win.tab.view; pick("sub"); pump(.3); assert len(v.cols) == 2 and win.tab.uri == U

@@ -52,6 +52,10 @@ def _pixels(s):
     return raw if stride == w * 4 else b"".join(raw[y * stride:y * stride + w * 4] for y in range(h))
 
 
+def picture(buf, w, h):
+    return cairo.ImageSurface.create_for_data(buf, cairo.Format.RGB24, w, h, w * 4)
+
+
 class Wallpaper:
     """The desktop picture, small, for every screen size"""
 
@@ -113,6 +117,13 @@ _wallpaper = None
 _gdk = None
 
 
+def wallpaper():
+    global _wallpaper
+    if _wallpaper is None:
+        _wallpaper = Wallpaper()
+    return _wallpaper
+
+
 def _hidden(win):
     """Minimised windows can still have contents. Is the state “hidden” set?"""
     global _gdk
@@ -143,20 +154,17 @@ class Backdrop:
         return "X11" in type(win.get_display()).__name__
 
     def __init__(self, win, redraw):
-        global _wallpaper
-        if _wallpaper is None:
-            _wallpaper = Wallpaper()
         self.win, self.redraw = win, redraw
         self.pics, self.seen, self.busy = {}, {}, set()      # by position and size of the screen
         self.dead = False
-        _wallpaper.listeners.append(self.look)
+        wallpaper().listeners.append(self.look)
         self.timer = GLib.timeout_add(EVERY, self._tick)
         self.soon = 0
 
     def close(self):
         self.dead = True
         GLib.source_remove(self.timer)
-        _wallpaper.listeners.remove(self.look)
+        wallpaper().listeners.remove(self.look)
 
     def _tick(self):
         self.look()
@@ -199,31 +207,39 @@ class Backdrop:
             _x, _y, ww, wh = w.get_geometry()
             if ww > 1 and wh > 1:
                 out.append((w, x, y, ww, wh))
-        return []                       # ours is not in the list (yet)
+        # menus are never in the list, they lie above everything; a window is not in it yet
+        return out if own.get_window_type() == Gdk.WindowType.TEMP else []
 
-    def look(self):
-        """Puts the small picture together; blurs it when something has changed"""
-        screens = self._screens()
+    def small(self):
+        """The small picture for every screen the window touches: [(screen, pixels, width, height)]"""
+        screens, out = self._screens(), []
         if not screens:
-            return
+            return out
         disp = self.win.get_display()
         disp.error_trap_push()          # windows may vanish at any moment
         try:
             below = self._below()
             for key in screens:
                 raw, w, h = self._compose(key, below)
-                if raw is not None and raw != self.seen.get(key) and key not in self.busy:
-                    self.seen[key] = raw
-                    self.busy.add(key)
-                    threading.Thread(target=self._work, args=(key, raw, w, h), daemon=True).start()
+                if raw is not None:
+                    out.append((key, raw, w, h))
         except (cairo.Error, GLib.Error, TypeError) as e:
             debug("backdrop:", e)
         finally:
             disp.error_trap_pop_ignored()
+        return out
+
+    def look(self):
+        """Blurs the picture when something has changed"""
+        for key, raw, w, h in self.small():
+            if raw != self.seen.get(key) and key not in self.busy:
+                self.seen[key] = raw
+                self.busy.add(key)
+                threading.Thread(target=self._work, args=(key, raw, w, h), daemon=True).start()
 
     def _compose(self, key, below):
         gx, gy, gw, gh = key
-        base = _wallpaper.get((gw, gh))
+        base = wallpaper().get((gw, gh))
         if base is None:
             return None, 0, 0
         w, h = base.get_width(), base.get_height()
@@ -255,7 +271,7 @@ class Backdrop:
         def done():
             self.busy.discard(key)
             if not self.dead:
-                self.pics[key] = cairo.ImageSurface.create_for_data(buf, cairo.Format.RGB24, w, h, w * 4)
+                self.pics[key] = picture(buf, w, h)
                 self.redraw()
             return False
         GLib.idle_add(done)

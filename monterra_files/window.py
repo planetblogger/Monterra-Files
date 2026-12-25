@@ -648,7 +648,7 @@ class Window(Gtk.ApplicationWindow):
     def _setting(self, key):
         if key == "show_hidden":
             self.places.build()
-        if key.startswith("glass_"):
+        if key in ("glass_side", "glass_main"):
             self.glass()
         if key in ("sidebar", "pathbar", "statusbar", "preview", "menubar", "sidebar_mode", "dual_vertical"):
             self.sync_visibility()

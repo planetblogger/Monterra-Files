@@ -1,8 +1,8 @@
 {
   "uuid": "monterra-files-blur@monterra",
   "name": "Monterra Files Blur",
-  "description": "Blurs what lies behind the transparent areas of Monterra Files in Wayland sessions.",
-  "version": "1.0",
+  "description": "Blurs what lies behind the transparent areas and menus of Monterra Files in Wayland sessions.",
+  "version": "1.1",
   "cinnamon-version": ["6.0", "6.2", "6.4", "6.6", "6.8"],
   "url": "https://github.com/planetblogger",
   "max-instances": 1,

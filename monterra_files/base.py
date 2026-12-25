@@ -65,7 +65,7 @@ DEFAULTS = {
     "group": "none", "show_hidden": False, "remember_folder_view": True,
     "icon_size": 80, "compact_size": 24, "list_size": 24, "item_info": False,
     "columns": ["mtime", "size", "type"], "column_widths": {},
-    "glass_side": 0, "glass_main": 10,
+    "glass_side": 0, "glass_main": 10, "glass_menu": 25,
     "sidebar": True, "sidebar_mode": "places", "sidebar_width": 216, "sidebar_collapsed": [],
     "sidebar_hidden": [], "pathbar": True, "statusbar": True, "preview": False, "menubar": False,
     "dual_vertical": False, "start_dual": False, "last_tabs": [],

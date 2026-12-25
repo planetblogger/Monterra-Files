@@ -28,7 +28,7 @@ Needs `python3-gi python3-gi-cairo gir1.2-gtk-3.0`. Archives are handled by `fil
 ## Features
 
 - **Views:** icons, list with unfolding folders, compact, columns, gallery. Group, sort, zoom with Ctrl+wheel; every folder remembers its view.
-- **Transparency** for the sidebar and the file area, set separately; what lies behind appears blurred (Preferences → View). Under Wayland the Cinnamon extension “Monterra Files Blur” does this; the installer adds it.
+- **Transparency** for the sidebar, the file area and the menus, set separately; what lies behind appears blurred (Preferences → View). Under Wayland the Cinnamon extension “Monterra Files Blur” does this; the installer adds it.
 - **Two panes (F3), tabs, folder tree, path bar, details panel.**
 - **Quick preview with the space bar:** pictures, text, PDF, music and videos.
 - **Files:** copy and move with progress, pause and queue, merging of folders, undo and redo, trash with restore, renaming many files at once.

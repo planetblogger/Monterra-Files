@@ -28,7 +28,7 @@ Benötigt `python3-gi python3-gi-cairo gir1.2-gtk-3.0`. Entpacken und Komprimier
 ## Funktionen
 
 - **Ansichten:** Symbole, Liste mit aufklappbaren Ordnern, Kompakt, Spalten, Galerie. Gruppieren, sortieren, Größe per Strg+Mausrad; jeder Ordner merkt sich seine Ansicht.
-- **Transparenz** für Seitenleiste und Dateibereich, getrennt einstellbar; was dahinter liegt, erscheint unscharf (Einstellungen → Ansicht). Unter Wayland übernimmt das die mitinstallierte Cinnamon-Erweiterung „Monterra Files Blur“.
+- **Transparenz** für Seitenleiste, Dateibereich und Menüs, getrennt einstellbar; was dahinter liegt, erscheint unscharf (Einstellungen → Ansicht). Unter Wayland übernimmt das die mitinstallierte Cinnamon-Erweiterung „Monterra Files Blur“.
 - **Zwei Bereiche (F3), Tabs, Ordnerbaum, Pfadleiste, Infobereich.**
 - **Schnellvorschau mit der Leertaste:** Bilder, Text, PDF, Musik und Videos.
 - **Dateien:** Kopieren und Verschieben mit Fortschritt, Pause und Warteschlange, Zusammenführen von Ordnern, Rückgängig und Wiederholen, Papierkorb mit Wiederherstellen, viele Dateien auf einmal umbenennen.
