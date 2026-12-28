@@ -3,6 +3,7 @@
 #   bash install.sh             graphical installer (falls back to the terminal)
 #   bash install.sh --text      installer in the terminal
 #   bash install.sh --remove    remove
+#   needs a Wayland session (removing works in every session)
 #   options: --yes (no questions), --default=yes|no, --lang=de|en|es
 set -u
 
@@ -12,7 +13,7 @@ BIN="$HOME/.local/bin/monterra-files"
 DESKTOP="$HOME/.local/share/applications/monterra-files.desktop"
 ICON_DIR="$HOME/.local/share/icons/hicolor/scalable/apps"
 SERVICE="$HOME/.local/share/dbus-1/services/org.freedesktop.FileManager1.service"
-BLUR="monterra-files-blur@monterra"     # Cinnamon extension: blur behind the window under Wayland
+BLUR="monterra-files-blur@monterra"     # Cinnamon extension: blur behind windows and menus
 EXTENSIONS="$HOME/.local/share/cinnamon/extensions"
 MODE=install; YES=0; DEFAULT=""; L="${LANG:-en}"; TEXT=0; ARGS=$#
 
@@ -23,7 +24,7 @@ for a in "$@"; do
     --default=*) DEFAULT="${a#*=}" ;;
     --lang=*) L="${a#*=}" ;;
     --text) TEXT=1 ;;
-    --help|-h) sed -n '2,6p' "$0"; exit 0 ;;
+    --help|-h) sed -n '2,7p' "$0"; exit 0 ;;
     *) echo "unknown option: $a"; exit 2 ;;
   esac
 done
@@ -32,6 +33,7 @@ L="${L:0:2}"
 case "$L" in
 de)
   T_ROOT="Bitte ohne sudo starten – Monterra Files wird nur für dein Benutzerkonto installiert."
+  T_WAYLAND="Monterra Files läuft nur unter Wayland. Bitte abmelden, auf dem Anmeldebildschirm „Cinnamon (Wayland)“ wählen und erneut starten."
   T_MISSING="Es fehlen Pakete. Bitte zuerst ausführen:"
   T_ASK="Monterra Files als Standard-Dateimanager verwenden? Nemo bleibt installiert. [j/N] "
   T_DONE="Fertig. Monterra Files steht im Menü unter Zubehör."
@@ -39,6 +41,7 @@ de)
   T_FAIL="Die Installation ist fehlgeschlagen." ;;
 es)
   T_ROOT="Inícialo sin sudo: Monterra Files se instala solo para tu usuario."
+  T_WAYLAND="Monterra Files solo funciona con Wayland. Cierra la sesión, elige «Cinnamon (Wayland)» en la pantalla de inicio y vuelve a intentarlo."
   T_MISSING="Faltan paquetes. Ejecuta primero:"
   T_ASK="¿Usar Monterra Files como gestor de archivos predeterminado? Nemo sigue instalado. [s/N] "
   T_DONE="Listo. Monterra Files está en el menú, en Accesorios."
@@ -46,6 +49,7 @@ es)
   T_FAIL="La instalación ha fallado." ;;
 *)
   T_ROOT="Please start without sudo – Monterra Files is installed for your user account only."
+  T_WAYLAND="Monterra Files runs under Wayland only. Please log out, choose “Cinnamon (Wayland)” on the login screen and start again."
   T_MISSING="Packages are missing. Please run first:"
   T_ASK="Use Monterra Files as the default file manager? Nemo stays installed. [y/N] "
   T_DONE="Done. You will find Monterra Files in the menu under Accessories."
@@ -92,6 +96,13 @@ if [ "$MODE" = remove ]; then
   exit 0
 fi
 
+# The terminal does not always pass the name of the display on; GTK looks for this one as well
+if [ -z "${WAYLAND_DISPLAY:-}" ] && [ -S "${XDG_RUNTIME_DIR:-/nowhere}/wayland-0" ]; then export WAYLAND_DISPLAY=wayland-0; fi
+if [ "${XDG_SESSION_TYPE:-}" != wayland ] && [ -z "${WAYLAND_DISPLAY:-}" ] && [ -z "${MONTERRA_SKIP_CHECK:-}" ]; then
+  echo "$T_WAYLAND"
+  exit 1
+fi
+
 if ! have_gtk; then
   echo "$T_MISSING"
   echo "  sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0"
@@ -99,7 +110,7 @@ if ! have_gtk; then
 fi
 
 # Without options: start the graphical installer, if possible
-if [ "$ARGS" -eq 0 ] && [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
+if [ "$ARGS" -eq 0 ] && [ -n "${WAYLAND_DISPLAY:-}" ]; then
   exec /usr/bin/python3 "$SRC/installer.py"
 fi
 
@@ -172,12 +183,12 @@ Exec="$BIN" recent:///
 EOF
 
 # Installing alone must not change the default: remember it while nothing is set explicitly
-CURRENT="$(xdg-mime query default inode/directory 2>/dev/null)"
+CURRENT="$(LC_ALL=C gio mime inode/directory 2>/dev/null | head -1)"
 update-desktop-database "$HOME/.local/share/applications" >/dev/null 2>&1
 gtk-update-icon-cache -q -t "$HOME/.local/share/icons/hicolor" >/dev/null 2>&1
 
 if [ -z "$DEFAULT" ]; then
-  if [ "$CURRENT" = monterra-files.desktop ]; then DEFAULT=yes
+  if [[ "$CURRENT" == *monterra-files.desktop ]]; then DEFAULT=yes
   elif [ "$YES" = 1 ]; then DEFAULT=no
   else
     read -r -p "$T_ASK" r

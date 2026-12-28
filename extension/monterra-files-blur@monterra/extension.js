@@ -4,7 +4,7 @@
 // Wayland does not let a program see its own position or other windows, so only Cinnamon can
 // do this. Below the picture of every Monterra Files window lies a blurred copy of everything
 // further down: desktop, desklets, other windows. It is live, but only drawn again when
-// something down there changes. In X11 sessions the program does this itself.
+// something down there changes.
 const Clutter = imports.gi.Clutter;
 const Gio = imports.gi.Gio;
 const GLib = imports.gi.GLib;
@@ -15,7 +15,7 @@ const APP = "monterra-files";
 const RADIUS = 14, MENU_RADIUS = 13;            // rounded corners of windows and menus, as in style.css
 const SETTINGS = GLib.build_filenamev([GLib.get_user_config_dir(), APP, "settings.json"]);
 const MENUS = [Meta.WindowType.MENU, Meta.WindowType.DROPDOWN_MENU, Meta.WindowType.POPUP_MENU];
-// A fine and a coarse round, each across and down. Together as strong as in X11 sessions.
+// A fine and a coarse round, each across and down.
 const STEPS = [1.0, 2.8];
 const DEFAULTS = { glass_side: 0, glass_main: 10, glass_menu: 25 };
 
@@ -183,8 +183,8 @@ class Blur {
             this.later();
         });
         on(global.window_manager, "switch-workspace", () => this.later());
-        // the desktop picture can be replaced by another one at any time (Cinnamon 6.8)
-        for (const g of this.walls()) {
+        // the desktop picture can be replaced by another one at any time
+        for (const g of this.groups()) {
             on(g, "actor-added", () => this.later());
             on(g, "actor-removed", () => this.later());
         }
@@ -244,20 +244,20 @@ class Blur {
         return (w.get_wm_class() || "").toLowerCase() === APP;
     }
 
-    // since Cinnamon 6.8 the desktop pictures lie in a group of their own inside the window group
-    walls() {
-        const pics = global.get_background_actors ? global.get_background_actors() : [];
-        return [...new Set(pics.map(p => p.get_parent()))].filter(g => g && g !== global.window_group);
+    // Groups inside the window group: since Cinnamon 6.8 desktop picture and desktop icons each lie in one.
+    // A copy of a whole group stays empty, so everything in it is copied on its own.
+    groups() {
+        return global.window_group.get_children().filter(c => c instanceof Meta.WindowGroup);
     }
 
     // actors below one window, from bottom to top; the groups below the window group count as well
     below(actor) {
-        const out = [], group = global.window_group, walls = this.walls();
+        const out = [], group = global.window_group, groups = this.groups();
         for (const g of [global.bottom_window_group, global.desklet_container])
             if (g && !g.contains(group) && g !== group) out.push(g);
         for (const c of group.get_children()) {
             if (c === actor) break;
-            if (walls.includes(c)) out.push(...c.get_children());
+            if (groups.includes(c)) out.push(...c.get_children());
             else out.push(c);
         }
         return out;
@@ -325,7 +325,7 @@ let blur = null;
 function init() {}
 
 function enable() {
-    if (Meta.is_wayland_compositor()) blur = new Blur();
+    blur = new Blur();
 }
 
 function disable() {

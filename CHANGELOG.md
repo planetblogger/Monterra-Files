@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.6.1 – 2026-12-28
+
+- Menu for files and folders: “Open in terminal” (folders) and “Run in terminal” (programs and scripts that may be run) are in the first level now, “Extract here” always is as well.
+- Fixed: entries such as “Extract here” from a Nemo action were left out even when Monterra Files could not offer the same itself. They now appear in its place.
+- More kinds of archives are recognised (lzip, lz4, arj and others).
+
+## 1.6 – 2026-12-28
+
+- The menu for files and folders is much shorter: a row of icons at the top (cut, copy, paste, rename, trash), the most important entries below, and the rest in the submenus “Open in”, “Edit” and “Organise”. Nothing is lost, and all shortcuts stay the same.
+- Nemo actions that do the same as an entry of the menu (such as a second “Compress …”) are left out. More than two actions move to a submenu of their own.
+- The properties window has a new design: large preview with name and tags at the top, cards with clear lines, sections that open with a click anywhere on their title, and a height that follows the contents. Checksums can be copied with one click. The name is no longer selected when the window opens.
+- New program icon: a large folder with the small Monterra sign.
+- The graphical installer also starts when the terminal does not know the name of the Wayland display.
+
+## 1.5 – 2026-12-26
+
+Monterra Files is made for Wayland only now.
+
+- X11 support is gone, about 370 lines of code with it: no blur computed by the program, no reading of other windows. The Cinnamon extension “Monterra Files Blur” (now version 1.2) does all of the blurring.
+- The installer asks for a Wayland session. Removing works in every session. If you log in to an X11 session anyway, folders open with Nemo there, even while Monterra Files is the default.
+- Fixed for Cinnamon 6.8: desktop picture and desktop icons could be missing in the blur, which left grey areas and dark corners. Cinnamon keeps them in groups of their own now.
+- Fixed: updating in the terminal with `--yes` no longer makes Nemo the default again.
+- Nemo actions: `%X` (number of an X11 window) is empty, scripts get the window size without a position. Wayland knows neither.
+
 ## 1.4.4 – 2026-12-25
 
 - Menus are transparent now, and what lies behind them is blurred. 25 % is preset; the strength can be set under Preferences → View → Transparency → Menus (0 = opaque). In X11 sessions the program blurs itself, under Wayland the Cinnamon extension does (now version 1.1). While the extension is switched off, menus stay opaque.

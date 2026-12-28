@@ -1,12 +1,12 @@
 # Monterra Files – the main window
 # License: GPL-3.0-or-later
 import os
+import re
 import time
 
 from .base import (Gdk, Gio, GLib, Gtk, Pango, TAGS, _, clear, css, fmt_size, icon_button, label, ngettext, now,
                    rounded, settings, spawn, sym, tag_name, theme_color, tidy, xdg_dir)
 from . import dnd, model, nemoext, netdrive, ops
-from .backdrop import Backdrop
 from .places import XDG, Places, Tree, bookmarks
 from .dialogs import BulkRename
 from .preview import InfoPanel, QuickPreview, TagRow
@@ -14,6 +14,7 @@ from .tab import VIEWS, ZOOM, Tab
 from .thumbs import icons
 
 # name: (text, [keys])
+TOOLS = {"cut": "cut", "copy": "copy", "paste_into": "paste", "rename": "rename", "trash": "trash"}   # icon names
 ACTIONS = {
     "new_window": ("New window", ["<Control>n"]),
     "new_tab": ("New tab", ["<Control>t"]),
@@ -256,7 +257,6 @@ class Window(Gtk.ApplicationWindow):
         self.panes, self.pane = [], None
         self.quickwin = None
         self._press = None
-        self._back = self._pos = None       # blur behind the window
         self._fs = self._max = self._tiled = False
         self._glass = self._alt = False
         self._lvl = None                    # how many buttons fit into the toolbar
@@ -279,7 +279,6 @@ class Window(Gtk.ApplicationWindow):
         self.connect("size-allocate", self._narrow)
         self._lit = None
         self.connect_after("set-focus", self._focus_moved)
-        self.connect("notify::is-active", lambda *_a: self._back and self._back.later())
         gs = Gtk.Settings.get_default()
         self._gsid = gs.connect("notify::gtk-decoration-layout", lambda *_a: self.controls())
         settings.listen(self._setting)
@@ -321,7 +320,6 @@ class Window(Gtk.ApplicationWindow):
         self.root = root
         root.connect("draw", self._draw_glass)
         self.connect("style-updated", lambda *_a: root.queue_draw())
-        self.connect("composited-changed", lambda *_a: self.glass())
         self.menubar = Gtk.MenuBar(no_show_all=True)
         css(self.menubar, "mf-menubar")
         root.pack_start(self.menubar, False, False, 0)
@@ -573,8 +571,6 @@ class Window(Gtk.ApplicationWindow):
     def _configure(self, *_a):
         if not self._fs and not self._max and not self._tiled:
             self._size = self.get_size()
-        if self._back and self.get_window().get_origin()[1:] != self._pos:
-            self.root.queue_draw()          # what lies behind stays in its place while the window moves
         return False
 
     def _side_moved(self, p, _x):
@@ -592,24 +588,14 @@ class Window(Gtk.ApplicationWindow):
         if self.quickwin:
             self.quickwin.destroy()
         settings.unlisten(self._setting)
-        if self._back:
-            self._back.close()
-            self._back = None
         Gtk.Settings.get_default().disconnect(self._gsid)
         settings.save()
         return False
 
     # ------------------------------------------------------------ transparency
     def glass(self):
-        """Transparent sidebar and file area, each with its own strength"""
-        v = self.get_visual()
-        want = bool(settings["glass_side"] or settings["glass_main"])
-        self._glass = want and self.is_composited() and v is not None and v.get_depth() == 32
-        if self._glass and self._back is None and Backdrop.possible(self):
-            self._back = Backdrop(self, self.root.queue_draw)
-        elif not self._glass and self._back is not None:
-            self._back.close()
-            self._back = None
+        """Transparent sidebar and file area, each with its own strength; the Cinnamon extension blurs what lies behind"""
+        self._glass = bool(settings["glass_side"] or settings["glass_main"])
         c = self.get_style_context()
         (c.add_class if self._glass else c.remove_class)("mf-glass")
         self.root.queue_draw()
@@ -625,11 +611,6 @@ class Window(Gtk.ApplicationWindow):
         cr.save()
         rounded(cr, 0, 0, w, h, 0 if square else 14)
         cr.clip()
-        if self._back:
-            _ok, ox, oy = self.get_window().get_origin()
-            rx, ry = root.translate_coordinates(self, 0, 0)
-            self._pos = (ox, oy)
-            self._back.paint(cr, ox + rx, oy + ry)
         x = top = 0
         if self.side.get_visible():
             x = self.side.get_allocated_width()
@@ -1368,13 +1349,33 @@ class Window(Gtk.ApplicationWindow):
         i.set_submenu(menu)
         return i
 
+    def _tool(self, name):
+        """One icon of the row at the top of the context menu"""
+        i = css(Gtk.MenuItem(sensitive=self.enabled(name)), "mf-tool")
+        i.add(Gtk.Image(icon_name="monterra-files-%s-symbolic" % TOOLS[name], pixel_size=18))
+        text = self.text(name).rstrip(" …")
+        i.get_accessible().set_name(text)
+        acc = ACTIONS[name][1]
+        i.set_tooltip_text("%s (%s)" % (text, Gtk.accelerator_get_label(*Gtk.accelerator_parse(acc[0]))) if acc else text)
+        i.connect("activate", lambda *_a: self.run(name))
+        return i
+
     def _fill(self, menu, spec):
-        """spec: action names, None = line, (text, spec or Menu), finished menu items; unavailable ones are left out"""
+        """spec: action names, None = line, (action name, other text), (text, spec or Menu), finished menu items,
+        list of action names = one row of icons; unavailable ones are left out, except in rows"""
         sep = False
+        row = any(isinstance(e, list) for e in spec)
         for e in spec:
             if e is None:
                 sep = bool(menu.get_children())
                 continue
+            if isinstance(e, list):
+                for n, name in enumerate(e):
+                    menu.attach(self._tool(name), n, n + 1, 0, 1)
+                continue
+            text = None
+            if isinstance(e, tuple) and isinstance(e[1], str):
+                e, text = e
             if isinstance(e, str):
                 must = e.endswith("!")          # also shown when not available
                 e = e.rstrip("!")
@@ -1388,12 +1389,20 @@ class Window(Gtk.ApplicationWindow):
                     i = Gtk.CheckMenuItem(label=self.text(e), active=on)
                     i.set_draw_as_radio(e.startswith("view_"))
                 else:
-                    i = Gtk.MenuItem(label=self.text(e), sensitive=ok)
+                    i = Gtk.MenuItem(label=text or self.text(e), sensitive=ok)
                 i.connect("activate", lambda _i, n=e: self.run(n))
                 acc = ACTIONS.get(e, ("", []))[1]
                 if acc:
                     k, mo = Gtk.accelerator_parse(acc[0])
-                    i.get_child().set_accel(k, mo)
+                    if row:             # GTK would add the width of the shortcuts to every icon of the row
+                        h, t = Gtk.Box(spacing=26), i.get_child().get_text()
+                        i.remove(i.get_child())
+                        h.pack_start(label(t), True, True, 0)
+                        h.pack_end(label(Gtk.accelerator_get_label(k, mo), "mf-accel"), False, False, 0)
+                        i.add(h)
+                        i.get_accessible().set_name(t)
+                    else:
+                        i.get_child().set_accel(k, mo)
             elif isinstance(e, tuple):
                 sub = e[1] if isinstance(e[1], Gtk.Menu) else self._fill(Gtk.Menu(), e[1])
                 if not sub.get_children():
@@ -1531,18 +1540,30 @@ class Window(Gtk.ApplicationWindow):
         return self._fill(m, spec + [None, "move_to" if move else "copy_to"])
 
     def _actions(self):
-        out = []
+        """Nemo actions for the menu, and those that stand in for an own entry which is not available here: {name: item}"""
+        def plain(s):
+            return re.sub(r"[_.…\s]", "", s).casefold()
         t = self.tab
+        folder_only = not t.selected() or len(t.selected()) == 1 and t.selected()[0].is_dir
+        own = {plain(self.text(n)): n for n in ("compress", "extract_here", "extract_to", "terminal", "admin")}
+        here = {"compress": self.app.has_program("file-roller"), "terminal": folder_only, "admin": folder_only}
+        out, instead = [], {}
         if t.query is None or t.selected():
             folder = Gio.File.new_for_uri(t.uri).get_path() or ""
             s = t.selected()
             for a in nemoext.actions.matching(s, t.uri):
+                name = own.get(plain(a.title(s, folder)))
+                if name and here.get(name, self.enabled(name)):
+                    continue                # the menu has the same already
                 i = self._item(a.title(s, folder), lambda x=a: x.run(s, t.uri, self),
                                icon=Gio.ThemedIcon.new(a.icon) if a.icon and not os.path.isabs(a.icon) else None)
                 if a.comment:
                     i.set_tooltip_text(a.comment)
-                out.append(i)
-        return out
+                if name:
+                    instead[name] = i
+                else:
+                    out.append(i)
+        return [(_("Actions"), out)] if len(out) > 2 else out, instead
 
     def context_menu(self, tab, ev):
         s = tab.selected()
@@ -1553,37 +1574,39 @@ class Window(Gtk.ApplicationWindow):
                  None, "properties"]
         elif s:
             dirs = all(i.is_dir for i in s)
-            spec = ["open"]
+            one = dirs and len(s) == 1
+            spec = [["cut", "copy"] + (["paste_into"] if one else []) + ["rename", "trash"], None, "open"]
             if not dirs:
                 spec.append((_("Open with"), self._open_with(s)))
             else:
-                spec += ["open_tab", "open_window", "open_other_pane"]
+                places = [("open_tab", _("New tab")), ("open_window", _("New window")), ("open_other_pane", _("Other pane"))]
+                if one and s[0].path:
+                    places += [None, self._item(_("Administrator window"), lambda: self.app.open_admin(s[0].target_uri, self))]
+                spec.append((_("Open in"), places))
             if tab.query is not None or not model.is_real(tab.uri):
                 spec.append("open_folder")
-            spec += ["quick", None, "extract_here", "extract_to", None, "cut", "copy"]
-            if dirs and len(s) == 1:
-                spec.append("paste_into")
-            spec += [None, "rename", "duplicate", "link", (_("Copy to"), self._dest_menu(False)),
-                     (_("Move to"), self._dest_menu(True)), "compress", "group_folder", None, self._tag_item()]
+            spec.append("quick")
+            if one and s[0].path:
+                spec.append(self._item(_("Open in terminal"), lambda: self.app.open_terminal(s[0].target_uri, self)))
+            elif len(s) == 1 and self.app.runnable(s[0]):
+                spec.append(self._item(_("Run in terminal"), lambda: self.app.run_in_terminal(s[0].path, self)))
+            acts, instead = self._actions()
+            spec += [None] + [instead.get(n, n) for n in ("extract_here", "extract_to")] + [None, self._tag_item()]
+            sort = ["star"] if model.starred().x else []
+            if one:
+                sort.append("bookmark")
+            sort.append("group_folder")
             if dirs and all(model.is_real(i.target_uri) for i in s):
-                spec.append((_("Folder colour"), self._folder_colors(s)))
-            if model.starred().x:
-                spec.append("star")
-            if dirs and len(s) == 1:
-                spec.append("bookmark")
-            spec.append((_("Share"), self.share_menu()))
-            spec.append(None)
-            spec += self._actions()
+                sort += [None, (_("Folder colour"), self._folder_colors(s))]
+            edit = ["duplicate", "link", instead.get("compress", "compress"), None, (_("Copy to"), self._dest_menu(False)),
+                    (_("Move to"), self._dest_menu(True)), None]
+            if settings["show_delete"]:
+                edit.append("delete")
+            spec += [None, (_("Edit"), edit), (_("Organise"), sort), (_("Share"), self.share_menu()), None]
+            spec += acts
             sc = self._scripts()
             if sc:
                 spec.append((_("Scripts"), sc))
-            if len(s) == 1 and dirs and s[0].path:
-                u = s[0].target_uri
-                spec += [self._item(_("Open in terminal"), lambda: self.app.open_terminal(u, self)),
-                         self._item(_("Open as administrator"), lambda: self.app.open_admin(u, self))]
-            spec += [None, "trash"]
-            if settings["show_delete"]:
-                spec.append("delete")
             spec += [None, "properties"]
         else:
             spec = ["new_folder"]
@@ -1591,7 +1614,8 @@ class Window(Gtk.ApplicationWindow):
                 spec.append((_("New document"), self._new_document()))
             spec += [None, "paste!" if tab.writable else "paste", "paste_link", None,
                      (_("View"), ["view_" + k for k, _n in VIEWS]), (_("Group and sort"), self.sort_menu()), "hidden", None]
-            spec += self._actions()
+            acts, instead = self._actions()
+            spec += acts + list(instead.values())
             sc = self._scripts()
             if sc:
                 spec.append((_("Scripts"), sc))

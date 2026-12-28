@@ -28,7 +28,11 @@ ARCHIVES = ("application/zip", "application/x-tar", "application/x-compressed-ta
             "application/vnd.rar", "application/x-rar", "application/gzip", "application/x-bzip", "application/x-xz",
             "application/x-cpio", "application/x-archive", "application/vnd.debian.binary-package", "application/x-rpm",
             "application/x-lzma-compressed-tar", "application/java-archive", "application/zstd", "application/x-bzip2",
-            "application/x-bzip2-compressed-tar", "application/vnd.ms-cab-compressed", "application/x-lha")
+            "application/x-bzip2-compressed-tar", "application/vnd.ms-cab-compressed", "application/x-lha",
+            "application/x-7z-compressed-tar", "application/x-lzip", "application/x-lzip-compressed-tar", "application/x-lz4",
+            "application/x-lz4-compressed-tar", "application/x-arj", "application/x-compress", "application/x-tarz")
+PROGRAMS = ("application/x-executable", "application/x-pie-executable", "application/vnd.appimage",
+            "application/x-sharedlib", "application/x-iso9660-appimage")
 FM_XML = """<node><interface name="org.freedesktop.FileManager1">
 <method name="ShowFolders"><arg type="as" direction="in"/><arg type="s" direction="in"/></method>
 <method name="ShowItems"><arg type="as" direction="in"/><arg type="s" direction="in"/></method>
@@ -324,15 +328,10 @@ class App(Gtk.Application):
                     pass
             self._launch(a, [], win)
             return True
-        if not f.can_execute or not os.access(p, os.X_OK):
-            return False
-        prog = f.ctype in ("application/x-executable", "application/x-pie-executable", "application/vnd.appimage",
-                           "application/x-sharedlib", "application/x-iso9660-appimage")
-        text = Gio.content_type_is_a(f.ctype, "text/plain")
-        if not prog and not (text and Gio.content_type_can_be_executable(f.ctype)):
+        if not self.runnable(f):
             return False
         cwd = os.path.dirname(p)
-        if prog:
+        if f.ctype in PROGRAMS:
             spawn([p], cwd=cwd, parent=win)
             return True
         mode = settings["exec_text"]
@@ -352,14 +351,25 @@ class App(Gtk.Application):
         if mode == "open":
             return False
         if mode == "terminal":
-            t, opt = nemoext.terminal()
-            if t:
-                spawn(t + [opt, p], cwd=cwd, parent=win)
-            else:
-                error_dialog(win, _("No terminal found"))
+            self.run_in_terminal(p, win)
             return True
         spawn([p], cwd=cwd, parent=win)
         return True
+
+    @staticmethod
+    def runnable(f):
+        """Program or script that may be run"""
+        p = f.path
+        if f.is_dir or not p or f.ctype == "application/x-desktop" or not f.can_execute or not os.access(p, os.X_OK):
+            return False
+        return f.ctype in PROGRAMS or Gio.content_type_is_a(f.ctype, "text/plain") and Gio.content_type_can_be_executable(f.ctype)
+
+    def run_in_terminal(self, p, win):
+        t, opt = nemoext.terminal()
+        if t:
+            spawn(t + [opt, p], cwd=os.path.dirname(p), parent=win)
+        else:
+            error_dialog(win, _("No terminal found"))
 
     def _launch(self, a, uris, win):
         ctx = Gdk.Display.get_default().get_app_launch_context()
@@ -1039,7 +1049,13 @@ def main():
             if on or app.is_default():  # also completes a standard that was chosen in the system settings
                 app.set_default(on)
             return 0
-    Gdk.set_program_class("monterra-files")
+    if "Wayland" not in type(Gdk.Display.get_default()).__name__:
+        # Folders must open in every session, even with Monterra Files as the default: leave X11 to Nemo
+        if "--quit" in sys.argv:
+            return 0
+        print("Monterra Files needs a Wayland session, opening Nemo instead", file=sys.stderr)
+        os.execvp("nemo", ["nemo"] + (["--no-default-window"] if "--service" in sys.argv else
+                                      [a for a in sys.argv[1:] if not a.startswith("--")]))
     note = log_errors() or (lambda _t: None)
     app = App()
     if running_copy() is False:         # do not wait for a stuck program, open an own window instead

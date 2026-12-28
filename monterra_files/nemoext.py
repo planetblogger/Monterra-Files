@@ -177,7 +177,7 @@ class NemoAction:
             return False
         return False
 
-    def _token(self, t, items, folder, xid=""):
+    def _token(self, t, items, folder):
         """Values of a token as a list"""
         f = Gio.File.new_for_path(folder) if folder else None
         first = items[0] if items else None
@@ -202,22 +202,22 @@ class NemoAction:
             v = m.get_volume() if m else None
             return [(v.get_identifier("unix-device") if v else None) or ""]
         if t == "X":
-            return [str(xid)]
+            return [""]                 # number of the window: there is none under Wayland
         return ["%"] if t == "%" else ["%" + t]
 
-    def expand(self, argv, items, folder, xid=""):
+    def expand(self, argv, items, folder):
         """Replaces the tokens inside finished arguments. File names never pass through a shell."""
         out = []
         for a in argv:
             m = re.fullmatch(r"%([UFPfNepDX%])", a)
             if m:
-                v = self._token(m.group(1), items, folder, xid)
+                v = self._token(m.group(1), items, folder)
                 out += v if self.separator.strip() == "" else [self.separator.join(v)]
                 continue
             shell = " " in a.strip() and re.search(r"%[UFPfNep]", a)       # e.g. bash -c "… %F"
 
             def rep(k):
-                v = self._token(k.group(1), items, folder, xid)
+                v = self._token(k.group(1), items, folder)
                 return self.separator.join(shlex.quote(x) if shell and k.group(1) in "UFPfNep" else x for x in v)
             if shell:
                 a = re.sub(r"""(['"])(%[UFPfNep])\1""", r"\2", a)
@@ -229,12 +229,7 @@ class NemoAction:
 
     def run(self, items, folder_uri, win=None):
         folder = Gio.File.new_for_uri(folder_uri).get_path() or ""
-        xid = ""
-        try:
-            xid = win.get_window().get_xid()
-        except AttributeError:
-            pass
-        argv = self.expand(self._program(self.exec), items, folder, xid)
+        argv = self.expand(self._program(self.exec), items, folder)
         if self.terminal:
             t, opt = terminal()
             if t:
@@ -325,12 +320,11 @@ def run_script(path, items, folder_uri, win):
     a = win.get_allocation()
     env = dict(os.environ)
     paths = [i.path for i in items if i.path]
-    x, y = win.get_position()
     env.update({
         "NEMO_SCRIPT_SELECTED_FILE_PATHS": "".join(p + "\n" for p in paths),
         "NEMO_SCRIPT_SELECTED_URIS": "".join(i.target_uri + "\n" for i in items),
         "NEMO_SCRIPT_CURRENT_URI": folder_uri,
-        "NEMO_SCRIPT_WINDOW_GEOMETRY": "%dx%d+%d+%d" % (a.width, a.height, x, y)})
+        "NEMO_SCRIPT_WINDOW_GEOMETRY": "%dx%d+0+0" % (a.width, a.height)})    # Wayland tells no position
     folder = Gio.File.new_for_uri(folder_uri).get_path()
     spawn([path] + [os.path.basename(p) if folder and os.path.dirname(p) == folder else p for p in paths],
           cwd=folder, parent=win, env=env)

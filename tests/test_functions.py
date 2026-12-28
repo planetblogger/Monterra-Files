@@ -1,5 +1,5 @@
 # Runs every remaining function once and checks its effect: opening, clipboard, folders, keyboard, mouse, dragging,
-# sidebar, dialogs, previews, properties … – needs a display: dbus-run-session -- python3 tests/test_functions.py
+# sidebar, dialogs, previews, properties … – run it in a Wayland session: dbus-run-session -- python3 tests/test_functions.py
 import os, shutil, subprocess, sys, tempfile, time, traceback, zipfile
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
 from monterra_files import app as A, base, dialogs, dnd, model, nemoext, netdrive, ops, places, preview, props, thumbs, window as W
@@ -404,7 +404,7 @@ def nemo_extensions():
     d = nemoext.action_dirs()[0]; os.makedirs(d, exist_ok=True); f = os.path.join(d, "mf_test.nemo_action")
     open(f, "w").write("[Nemo Action]\nName=Tu was mit %f\nComment=c\nExec=echo %F\nSelection=any\nExtensions=txt;\nIcon-Name=folder\n"); s = nemoext.script_dir(); os.makedirs(s, exist_ok=True); sc = os.path.join(s, "mf test"); open(sc, "w").write("#!/bin/sh\n"); os.chmod(sc, 0o755)
     try:
-        nemoext.actions.list = None; go(U); pick("a.txt"); a = [i for i in T.win._actions() if "a.txt" in all_of(i, Gtk.Label)[0].get_text()]; assert a; ran.clear(); a[0].activate(); assert ran[0][0] == ["echo", D + "/a.txt"], ran
+        nemoext.actions.list = None; go(U); pick("a.txt"); a = [i for i in T.win._actions()[0] if "a.txt" in all_of(i, Gtk.Label)[0].get_text()]; assert a; ran.clear(); a[0].activate(); assert ran[0][0] == ["echo", D + "/a.txt"], ran
         m = T.win._scripts(); m.get_children()[[i.get_label() for i in m.get_children()].index("mf test")].activate(); r = ran.pop(); assert r[0] == [sc, "a.txt"] and r[2]["NEMO_SCRIPT_SELECTED_URIS"] == U + "/a.txt\n", r
         settings["disabled_actions"] = ["mf_test.nemo_action"]; assert not [i for i in nemoext.actions.matching(T.win.tab.selected(), U) if i.id == "mf_test.nemo_action"]; settings["disabled_actions"] = []
     finally: os.unlink(f); os.unlink(sc)
@@ -442,7 +442,7 @@ def properties():
     e = [x for x in all_of(p, Gtk.Entry) if x.get_placeholder_text()][0]; e.set_text(hashlib.md5(b"#!/bin/sh\n").hexdigest().upper()); assert any(l.get_text() == base._("The checksum matches.") for l in all_of(p, Gtk.Label))
     c = [x for x in all_of(p, Gtk.CheckButton) if x.get_label() == base._("May be run as a program")][0]; c.set_active(True); idle(); assert os.stat(D + "/eig.sh").st_mode & 0o777 == 0o755, oct(os.stat(D + "/eig.sh").st_mode)
     n = all_of(p, Gtk.Entry)[0]; n.set_text("umbenannt.sh"); n.activate(); idle(); assert "umbenannt.sh" in ls(); c.set_active(False); idle(); [d.response(NO) for d in dialogs_open()]; assert os.stat(D + "/umbenannt.sh").st_mode & 0o777 == 0o644, "permissions after renaming in the window"
-    g = [x for x in all_of(p, Gtk.ComboBoxText) if x.get_active_id() == "4"]; g[0].set_active_id("0"); idle(); assert os.stat(D + "/umbenannt.sh").st_mode & 0o777 == 0o640, oct(os.stat(D + "/umbenannt.sh").st_mode)
+    g = [x for x in all_of(p, Gtk.ComboBoxText) if x.get_active_id() == "4"]; g[-1].set_active_id("0"); idle(); assert os.stat(D + "/umbenannt.sh").st_mode & 0o777 == 0o640, oct(os.stat(D + "/umbenannt.sh").st_mode)
     t = all_of(p, Gtk.ToggleButton); em = [x for x in t if type(x) is Gtk.ToggleButton]; em and em[0].set_active(True); pump(.4); assert not em or T.win.tab.directory.items[U + "/umbenannt.sh"].custom_emblems; em and em[0].set_active(False); pump(.3); assert not T.win.tab.directory.items[U + "/umbenannt.sh"].custom_emblems
     p._set_icon(U + "/bild.png"); pump(.4); assert "bild.png" in T.win.tab.directory.items[U + "/umbenannt.sh"].icon.to_string(); p._set_icon(None); key(Gdk.KEY_Escape, 0, p); pump(.2); assert not P()
     w("tief/x/y.txt", mode=0o600); os.chmod(D + "/tief", 0o755); pump(.5); pick("tief"); T.run("properties"); pump(.5); p = P()[0]; assert base.ngettext("%d folder", "%d folders", 1) in p.contents.get_text()
@@ -543,7 +543,7 @@ def nemo_conditions():
         assert bool(act(**kw).matches(items, U)) == bool(want), (kw, [i.name for i in items])
     A1 = lambda **kw: act(**kw)
     for ex, sep, want in (("echo %F", None, ["echo", D + "/a.txt", D + "/b.txt"]), ("echo %U", None, ["echo", U + "/a.txt", U + "/b.txt"]), ("echo %P", None, ["echo", D]), ("echo %f", None, ["echo", "a.txt"]), ("echo '%F'", ",", ["echo", D + "/a.txt," + D + "/b.txt"]), ("echo 100%%", None, ["echo", "100%"])):
-        x = A1(Exec=ex, **({"Separator": sep} if sep else {})); got = x.expand(x._program(x.exec), [a, b], D, ""); print("  ", ex, sep, got) if got != want else None
+        x = A1(Exec=ex, **({"Separator": sep} if sep else {})); got = x.expand(x._program(x.exec), [a, b], D); print("  ", ex, sep, got) if got != want else None
     x = A1(Exec="<prog.sh %F>"); ran.clear(); x.run([a], U, T.win); assert ran[0][0] == [d + "/prog.sh", D + "/a.txt"], ran; settings["terminal"] = "true"; A1(Terminal="true").run([a], U, T.win); assert ran[-1][0][:2] == ["true", "-e"]; settings["terminal"] = ""
     try: act(Exec=""); assert 0, "an action without a program"
     except ValueError: pass
@@ -599,6 +599,34 @@ def small_things():
     # back leaves a search; an empty name with a text still searches
     go(U + "/sub"); go(U); T.run("search"); T.win.searcher.set_text("inner"); pump(.8); assert names() == ["inner.txt"]; assert T.win.b_back.get_sensitive(); T.run("back"); pump(.4); assert T.win.tab.uri == U and T.win.tab.query is None, T.win.tab.uri
     T.win.tab.search(model.SearchQuery("inner", U, content="hello")); T.win.sync_search(T.win.tab); pump(.5); T.win.searcher.set_text(""); pump(.8); assert len(names()) > 1, names(); T.win._search_stop(); pump(.3)
+
+@test
+def item_menu():
+    class E3: button = 3; type = Gdk.EventType.BUTTON_PRESS
+    go(U); pick("sub"); T.menus.clear(); T.win.context_menu(T.win.tab, E3); m = T.menus.pop(); its = m.get_children()
+    tools = [i for i in its if i.get_style_context().has_class("mf-tool")]; assert len(tools) == 5 and all(i.get_tooltip_text() for i in tools)
+    assert len([i for i in its if not isinstance(i, Gtk.SeparatorMenuItem)]) - 5 < 13
+    def every(m): return [x for i in m.get_children() for x in [(i.get_accessible().get_name() or i.get_label() or "")] + (every(i.get_submenu()) if i.get_submenu() else [])]
+    L = base._; have = every(m)
+    for n in ("Open", "New tab", "New window", "Other pane", "Open in terminal", "Administrator window", "Quick preview", "Duplicate", "Create link", "Compress …",
+              "Copy to", "Move to", "Delete permanently …", "New folder with selection", "Folder colour", "Share", "Properties"):
+        assert L(n) in have, (n, have)
+    assert not T.win.enabled("bookmark") or T.win.text("bookmark") in have
+    def menu(*n): pick(*n); T.menus.clear(); T.win.context_menu(T.win.tab, E3); m = T.menus.pop(); return [i.get_accessible().get_name() or i.get_label() or "" for i in m.get_children()]
+    assert L("Open in terminal") in menu("sub")
+    w("lauf.sh", "#!/bin/sh\n", 0o755); w("text.sh", "#!/bin/sh\n", 0o644); import tarfile; tarfile.open(D + "/pack.tar.gz", "w:gz").close(); pump(.6)
+    assert L("Run in terminal") in menu("lauf.sh") and L("Run in terminal") not in menu("text.sh")
+    A = os.path.expanduser("~/.local/share/nemo/actions"); os.makedirs(A, exist_ok=True); P = A + "/mf-pack.nemo_action"
+    open(P, "w").write("[Nemo Action]\nName=%s\nExec=true %%F\nSelection=notnone\nExtensions=nodirs;\n" % L("Extract here")); nemoext.actions.list = None
+    try:
+        for have_it in (True, False):
+            app._apps["file-roller"] = have_it; m = menu("pack.tar.gz"); assert m.count(L("Extract here")) == 1, (have_it, m)
+    finally:
+        os.unlink(P); nemoext.actions.list = None; app._apps.pop("file-roller")
+    go(U); pick("sub"); T.menus.clear(); T.win.context_menu(T.win.tab, E3); m = T.menus.pop(); tools = [i for i in m.get_children() if i.get_style_context().has_class("mf-tool")]
+    ran = []; run, T.win.run = T.win.run, ran.append
+    for i in tools: i.set_sensitive(True); i.activate()
+    T.win.run = run; assert ran == ["cut", "copy", "paste_into", "rename", "trash"], ran
 
 @test
 def folder_and_its_contents():

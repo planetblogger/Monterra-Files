@@ -6,11 +6,15 @@ Der Dateimanager der **Monterra**-Familie für Linux Mint / Cinnamon: schwebende
 
 ![Monterra Files](previews/monterra-files.jpg)
 
+> **Nur für Linux Mint 27 Cinnamon (Wayland).** Alle Apps der Monterra-Serie sind ausschließlich für Linux Mint 27 Cinnamon (Wayland) entwickelt und optimiert. Es gibt keinen X11-Support mehr.
+
 | Fünf Ansichten | Galerie und Schnellvorschau |
 |---|---|
 | ![Fünf Ansichten](previews/five-views.jpg) | ![Galerie und Schnellvorschau](previews/gallery-preview.jpg) |
 | **Zwei Bereiche** | **Transparenz mit Unschärfe** |
 | ![Zwei Bereiche](previews/two-panes.jpg) | ![Transparenz mit Unschärfe](previews/transparency.jpg) |
+| **Kurzes Menü** | **Eigenschaften** |
+| ![Kurzes Menü](previews/context-menu.jpg) | ![Eigenschaften](previews/properties.jpg) |
 
 ## Installation
 
@@ -23,12 +27,14 @@ Kein Passwort nötig, alles liegt in deinem Benutzerordner. Im Fenster wählst d
 - Im Terminal: `bash install.sh --text --yes --default=yes|no --lang=de|en|es`
 - Entfernen: im selben Fenster oder `bash install.sh --remove`. Danach ist Nemo wieder Standard.
 
+**Benötigt eine Wayland-Sitzung:** auf dem Anmeldebildschirm „Cinnamon (Wayland)“ wählen. Entwickelt für Linux Mint 27 mit Cinnamon 6.8. In einer X11-Sitzung lässt sich Monterra Files nicht installieren (wohl aber entfernen), Ordner öffnet dort weiterhin Nemo.
+
 Benötigt `python3-gi python3-gi-cairo gir1.2-gtk-3.0`. Entpacken und Komprimieren übernimmt `file-roller`.
 
 ## Funktionen
 
 - **Ansichten:** Symbole, Liste mit aufklappbaren Ordnern, Kompakt, Spalten, Galerie. Gruppieren, sortieren, Größe per Strg+Mausrad; jeder Ordner merkt sich seine Ansicht.
-- **Transparenz** für Seitenleiste, Dateibereich und Menüs, getrennt einstellbar; was dahinter liegt, erscheint unscharf (Einstellungen → Ansicht). Unter Wayland übernimmt das die mitinstallierte Cinnamon-Erweiterung „Monterra Files Blur“.
+- **Transparenz** für Seitenleiste, Dateibereich und Menüs, getrennt einstellbar; was dahinter liegt, erscheint unscharf (Einstellungen → Ansicht). Das übernimmt die mitinstallierte Cinnamon-Erweiterung „Monterra Files Blur“.
 - **Zwei Bereiche (F3), Tabs, Ordnerbaum, Pfadleiste, Infobereich.**
 - **Schnellvorschau mit der Leertaste:** Bilder, Text, PDF, Musik und Videos.
 - **Dateien:** Kopieren und Verschieben mit Fortschritt, Pause und Warteschlange, Zusammenführen von Ordnern, Rückgängig und Wiederholen, Papierkorb mit Wiederherstellen, viele Dateien auf einmal umbenennen.
@@ -45,7 +51,22 @@ Benötigt `python3-gi python3-gi-cairo gir1.2-gtk-3.0`. Entpacken und Komprimier
 
 ## Tests
 
-`python3 tests/test_ops.py` (Datei-Operationen), `dbus-run-session -- python3 tests/test_ui.py` und `… tests/test_functions.py` (Oberfläche, alle Funktionen).
+`python3 tests/test_ops.py` (Datei-Operationen), `dbus-run-session -- python3 tests/test_ui.py` und `… tests/test_functions.py` (Oberfläche, alle Funktionen; in einer Wayland-Sitzung).
+
+## Die Monterra-Serie
+
+Ein Look für den ganzen Desktop. Die anderen Apps der Serie:
+
+| App | Was es ist |
+|---|---|
+| **[Monterra](https://github.com/planetblogger/Monterra)** | Das Theme selbst: hell und dunkel, Dock, Menüleiste, 13 Akzentfarben, Symbole und Hintergründe |
+| **[Monterra Disc Player](https://github.com/planetblogger/Monterra-Disc-Player)** | DVD- und Blu-ray-Player mit Disc-Menüs |
+| **[Monterra Analog Audio Recorder](https://github.com/planetblogger/Monterra-Analog-Audio-Recorder)** | Spielt Schallplatten, Kassetten und Tonbänder ab und nimmt sie auf, mit VU-Metern |
+| **[Monterra Extension Suite](https://github.com/planetblogger/Monterra-Extension-Suite)** | Fünf Schreibtisch-Widgets: Wetter, To-Do, Notizen, Uhr, Media Reminder |
+| **Monterra Wallpaper Pack (4-Seasons)** | Acht 4K-Hintergründe mit ruhiger Bewegung, auch für Sperr- und Anmeldebildschirm |
+| **[Monterra Cleaner](https://github.com/planetblogger/Monterra-Cleaner)** | Entfernt gefahrlos, was Programme zurücklassen |
+
+![Die Monterra-Serie](previews/monterra-series.jpg)
 
 ## Lizenz
 

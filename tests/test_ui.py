@@ -1,4 +1,4 @@
-# Drives the real window through all views, menus and functions – needs a display and a
+# Drives the real window through all views, menus and functions – needs a Wayland session and a
 # session bus: dbus-run-session -- python3 tests/test_ui.py
 import os, shutil, sys, tempfile, time, traceback
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
@@ -16,6 +16,7 @@ for n in ("a.txt", "b 2.txt", "b 10.txt", "ä &<b>.txt", "sub/inner.txt", "sub/d
 os.chmod(D + "/script.sh", 0o755); os.symlink("/nowhere", D + "/broken"); os.symlink("sub", D + "/lnk"); os.mkfifo(D + "/pipe")
 open(os.path.join(D, os.fsdecode(b"bad\xff.txt")), "w").write("1")
 ls = lambda *p: sorted(os.listdir(os.path.join(D, *p)))
+GLib.set_prgname("monterra-files")             # the same name as the installed program
 app = A.App()
 def pump(s=.25, until=None):
     c, t = GLib.MainContext.default(), time.time()

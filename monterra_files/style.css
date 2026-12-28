@@ -154,6 +154,19 @@ button.mf-dot:hover { background-color: alpha(@theme_fg_color, 0.12); }
 .mf-cards { border-radius: 10px; background-color: alpha(@theme_fg_color, 0.045); }
 .mf-cards row { background: none; border-bottom: 1px solid alpha(@theme_fg_color, 0.07); padding: 0; }
 .mf-cards row:last-child { border-bottom: none; }
+.mf-props button.mf-prop-pic { padding: 8px; border-radius: 16px; }
+.mf-prop-name { font-size: 1.28em; font-weight: 700; }
+entry.mf-prop-name { background: none; border: 1px solid transparent; box-shadow: none; border-radius: 9px; padding: 3px 8px; }
+entry.mf-prop-name:hover { background-color: alpha(@theme_fg_color, 0.05); }
+entry.mf-prop-name:focus { background-color: alpha(@theme_fg_color, 0.07); border-color: @theme_selected_bg_color; }
+.mf-prop-row { padding: 9px 14px; border-top: 1px solid alpha(@theme_fg_color, 0.07); }
+.mf-cards > .mf-prop-row:first-child { border-top: none; }
+.mf-prop-head { padding: 11px 14px 11px 0; margin-left: -10px; }
+.mf-prop-title { font-weight: 600; }
+.mf-props expander > title { margin-left: 14px; }
+.mf-props expander > title > arrow { min-width: 0; min-height: 0; margin: 0; padding: 0; -gtk-icon-source: none; }
+.mf-props expander combobox arrow { -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); -gtk-icon-transform: none; }
+.mf-props flowbox button { border-radius: 9px; }
 .mf-key { padding: 2px 8px; border-radius: 6px; background-color: alpha(@theme_fg_color, 0.09); font-size: 0.9em; }
 
 /* menus: rounded, with air all around; colours stay those of the theme */
@@ -173,6 +186,8 @@ menu > menuitem accelerator:dir(rtl) { margin-left: 0; margin-right: 26px; }
 menu > arrow { border-radius: 8px; border: none; }
 menu > menuitem.mf-menu-title { padding-top: 5px; padding-bottom: 3px; }
 menu > menuitem.mf-menu-title label { font-size: 0.86em; font-weight: 700; }
+menu > menuitem .mf-accel { color: alpha(currentColor, 0.5); }
+menu > menuitem.mf-tool { padding: 9px 0; }
 menu > menuitem.mf-tagitem { padding-top: 7px; padding-bottom: 7px; }
 menu > menuitem.mf-tagitem:hover { background: none; }
 
