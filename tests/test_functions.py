@@ -425,6 +425,11 @@ def previews():
         if kind == "pdf": pump(until=lambda: q.big.pages == 3); key(Gdk.KEY_Page_Down, 0, q); pump(until=lambda: q.big.page == 2); key(Gdk.KEY_Page_Up, 0, q); assert q.big.page == 1
         if q.big.kind == "media": btn = all_of(q.big.media, Gtk.Button)[0]; btn.clicked(); pump(.7); assert q.big.playing or n == "film.webm"; q.big._seek(None, None, .5); btn.clicked()
     s = sel(); key(Gdk.KEY_Right, 0, q); pump(.2); assert sel() != s; q.resize(900, 700); pump(.4); key(Gdk.KEY_f, 0, q); pump(.5); q.fs and key(Gdk.KEY_Escape, 0, q); pump(.5); assert not q.fs; key(Gdk.KEY_Escape, 0, q); pump(.2); assert not T.win.quickwin
+    pick("bild.png", "doc.pdf"); before = sorted(sel()); T.run("quick"); pump(.5); q = T.win.quickwin; assert len(q.items) == 2 and "2" in q.hb.get_subtitle(), q.hb.get_subtitle()
+    first = q.hb.get_title(); q.nav[1].clicked(); pump(.6); assert q.hb.get_title() != first and sorted(sel()) == before; key(Gdk.KEY_Left, 0, q); pump(.2); assert q.hb.get_title() == first
+    opened = []; act, T.win.tab.activate = T.win.tab.activate, opened.extend; q.open.clicked(); T.win.tab.activate = act; pump(.2); assert [i.display for i in opened] == [first] and not T.win.quickwin
+    pick("bild.png"); T.run("quick"); pump(.4); q = T.win.quickwin; q.nav[1].clicked(); pump(.3); assert sel() != [names()[names().index("bild.png")]] and q.hb.get_title() == sel()[0], (sel(), q.hb.get_title())
+    pick("sub"); pump(.3); assert q.big.root.get_visible_child_name() == "card"; pick("doc.pdf"); pump(until=lambda: q.big.pages == 3); assert q.pager.get_visible(); pick("text.md"); pump(.2); assert not q.pager.get_visible(); q.close(); pump(.2)
     T.run("view_list"); T.win.tab.group_by("type"); pump(.3); T.win.tab.select([T.win.tab.view.items[0].uri]); T.run("quick"); pump(.2); seen = {sel()[0]}
     for _n in range(len(names()) + 9): key(Gdk.KEY_Down, 0, T.win.quickwin); assert sel(), "the group title stopped the arrow keys"; seen.add(sel()[0])
     assert seen == set(names()), set(names()) - seen; key(Gdk.KEY_Up, 0, T.win.quickwin); assert sel() == [names()[-2]]; T.win.quickwin.close(); pump(.2)

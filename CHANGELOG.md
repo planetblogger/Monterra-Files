@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.7 – 2026-12-29
+
+- The quick preview (space bar) has a new design:
+  - Pictures lie on a soft glow of their own colours, with round corners and a shadow. The window opens in the shape of the picture.
+  - Folders and files without a preview show a large icon with the most important details.
+  - PDF files have buttons for the pages, music shows title and artist, music and videos have a new player bar.
+  - Arrows at the sides go to the previous and next file; they appear while the pointer moves.
+  - With several files selected, the preview goes through the selection.
+  - Share button in the title bar.
+
 ## 1.6.1 – 2026-12-28
 
 - Menu for files and folders: “Open in terminal” (folders) and “Run in terminal” (programs and scripts that may be run) are in the first level now, “Extract here” always is as well.

@@ -169,6 +169,29 @@ entry.mf-prop-name:focus { background-color: alpha(@theme_fg_color, 0.07); borde
 .mf-props flowbox button { border-radius: 9px; }
 .mf-key { padding: 2px 8px; border-radius: 6px; background-color: alpha(@theme_fg_color, 0.09); font-size: 0.9em; }
 
+/* quick preview */
+.mf-ql > headerbar { min-height: 52px; padding: 0 12px; }
+.mf-ql > headerbar .title { font-size: 1.05em; font-weight: 700; }
+.mf-ql > headerbar .subtitle { font-size: 0.88em; color: alpha(@theme_fg_color, 0.6); }
+button.mf-ql-open { padding: 5px 14px; border-radius: 99px; border: none; box-shadow: none; text-shadow: none; font-weight: 600;
+    background: @theme_selected_bg_color; color: @theme_selected_fg_color; }
+button.mf-ql-open:hover { background: shade(@theme_selected_bg_color, 1.08); }
+button.mf-ql-open:active { background: shade(@theme_selected_bg_color, 0.92); }
+.mf-ql-title { font-size: 1.35em; font-weight: 700; }
+.mf-ql-paper { margin: 4px 18px 18px; border-radius: 12px; background-color: alpha(@theme_fg_color, 0.045); }
+.mf-ql-paper .mf-text, .mf-ql-paper .mf-text text { background: none; }
+.mf-ql-bar { padding: 6px 14px 6px 6px; border-radius: 99px; background-color: alpha(@theme_fg_color, 0.07); }
+.mf-ql-bar.mf-ql-dark { padding: 5px 8px; background-color: rgba(28, 28, 32, 0.78); color: white;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 4px 14px rgba(0, 0, 0, 0.3); }
+.mf-ql-dark label, .mf-ql-dark button { color: white; }
+.mf-ql-dark button:hover { background-color: rgba(255, 255, 255, 0.16); }
+button.mf-ql-play, button.mf-ql-play:hover { min-width: 34px; min-height: 34px; padding: 0; border-radius: 99px;
+    background: @theme_selected_bg_color; color: @theme_selected_fg_color; }
+button.mf-ql-nav { min-width: 38px; min-height: 38px; padding: 0; border: none; border-radius: 99px; color: white; opacity: 0;
+    background: rgba(28, 28, 32, 0.6); box-shadow: none; outline: none; transition: opacity 200ms ease; }
+button.mf-ql-nav.shown { opacity: 1; }
+button.mf-ql-nav:hover { background: rgba(28, 28, 32, 0.85); }
+
 /* menus: rounded, with air all around; colours stay those of the theme */
 window.popup.csd, window.popup.csd.background { background: none; border-radius: 13px; }
 window.popup.csd > decoration { border-radius: 13px; margin: 0;

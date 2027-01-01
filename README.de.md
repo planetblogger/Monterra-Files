@@ -16,6 +16,8 @@ Der Dateimanager der **Monterra**-Familie für Linux Mint / Cinnamon: schwebende
 | **Kurzes Menü** | **Eigenschaften** |
 | ![Kurzes Menü](previews/context-menu.jpg) | ![Eigenschaften](previews/properties.jpg) |
 
+![Neue Schnellvorschau](previews/quick-preview.jpg)
+
 ## Installation
 
 ```bash
@@ -60,6 +62,7 @@ Ein Look für den ganzen Desktop. Die anderen Apps der Serie:
 | App | Was es ist |
 |---|---|
 | **[Monterra](https://github.com/planetblogger/Monterra)** | Das Theme selbst: hell und dunkel, Dock, Menüleiste, 13 Akzentfarben, Symbole und Hintergründe |
+| **[Monterra AVision Center](https://github.com/planetblogger/Monterra-AVision-Center)** | Medienzentrale für Bilder, Videos, Musik, Webradio, IPTV, YouTube und Mediatheken |
 | **[Monterra Disc Player](https://github.com/planetblogger/Monterra-Disc-Player)** | DVD- und Blu-ray-Player mit Disc-Menüs |
 | **[Monterra Analog Audio Recorder](https://github.com/planetblogger/Monterra-Analog-Audio-Recorder)** | Spielt Schallplatten, Kassetten und Tonbänder ab und nimmt sie auf, mit VU-Metern |
 | **[Monterra Extension Suite](https://github.com/planetblogger/Monterra-Extension-Suite)** | Fünf Schreibtisch-Widgets: Wetter, To-Do, Notizen, Uhr, Media Reminder |
